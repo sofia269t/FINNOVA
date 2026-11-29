@@ -1,3 +1,5 @@
+ SET NAMES utf8mb4;
+
  DROP DATABASE IF EXISTS Finnova;
 CREATE DATABASE IF NOT EXISTS Finnova;
 USE Finnova;
@@ -26,6 +28,26 @@ CREATE TABLE IF NOT EXISTS administrador(
     FOREIGN KEY (usuAdministrador) REFERENCES usuario(idUsuario)
 );
 
+CREATE TABLE IF NOT EXISTS categorias(
+    idCategoria INT NOT NULL AUTO_INCREMENT,
+    catNombre VARCHAR(100) NOT NULL,
+    catModulo ENUM('gastos', 'ingresos', 'metas') NOT NULL,
+    catPrioritaria TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (idCategoria),
+    UNIQUE KEY uq_categoria_modulo_nombre (catModulo, catNombre)
+);
+
+INSERT INTO categorias (idCategoria, catNombre, catModulo, catPrioritaria)
+VALUES
+(1, 'Gastos Varios', 'gastos', 0),
+(2, 'Alimentación', 'gastos', 1),
+(3, 'Transporte', 'gastos', 1),
+(4, 'Servicios', 'gastos', 1),
+(5, 'Salud', 'gastos', 1),
+(6, 'Vivienda', 'gastos', 1),
+(7, 'Educación', 'gastos', 1),
+(8, 'Entretenimiento', 'gastos', 0);
+
 CREATE TABLE IF NOT EXISTS ingreso(
     idIngreso INT NOT NULL AUTO_INCREMENT,
     ingMonto DECIMAL(12,2) NOT NULL,
@@ -52,11 +74,30 @@ CREATE TABLE IF NOT EXISTS gastos(
     idGasto INT NOT NULL AUTO_INCREMENT,
     gasFecha DATE NOT NULL,
     gasMonto INT NOT NULL,
-    gasCategoria VARCHAR(100) NOT NULL,
+    gasCategoriaId INT NOT NULL DEFAULT 1,
+    gasPrioritario TINYINT(1) NOT NULL DEFAULT 0,
+    gasMostrarEnPrioritarios TINYINT(1) NOT NULL DEFAULT 1,
+    gasTieneSubgastos TINYINT(1) NOT NULL DEFAULT 0,
     gasNombre VARCHAR(100) NOT NULL,
     gasUsuario INT NOT NULL,
     PRIMARY KEY (idGasto),
-    FOREIGN KEY (gasUsuario) REFERENCES usuario(idUsuario)
+    FOREIGN KEY (gasUsuario) REFERENCES usuario(idUsuario),
+    CONSTRAINT fk_gastos_categoria
+        FOREIGN KEY (gasCategoriaId) REFERENCES categorias(idCategoria)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS subgastos(
+    idSubgasto INT NOT NULL AUTO_INCREMENT,
+    subGasto INT NOT NULL,
+    subNombre VARCHAR(100) NOT NULL,
+    subMonto INT NOT NULL,
+    PRIMARY KEY (idSubgasto),
+    CONSTRAINT fk_subgastos_gasto
+        FOREIGN KEY (subGasto) REFERENCES gastos(idGasto)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS meta(
@@ -142,21 +183,24 @@ VALUES
 ('2026-08-26', 200000, 1),
 ('2026-08-30', 100000, 1);
 
-INSERT INTO gastos(gasFecha, gasMonto, gasCategoria, gasNombre, gasUsuario)
+INSERT INTO gastos(
+    gasFecha, gasMonto, gasCategoriaId, gasPrioritario,
+    gasMostrarEnPrioritarios, gasTieneSubgastos, gasNombre, gasUsuario
+)
 VALUES
-('2026-08-03', 50000, 'Alimentación', 'Almuerzo', 1),
-('2026-08-06', 30000, 'Transporte', 'Bus', 1),
-('2026-08-10', 80000, 'Entretenimiento', 'Cine', 1),
-('2026-08-04', 25000, 'Alimentación', 'Desayuno', 1),
-('2026-08-07', 45000, 'Transporte', 'Taxi', 1),
-('2026-08-09', 60000, 'Servicios', 'Internet', 1),
-('2026-08-11', 35000, 'Alimentación', 'Cena', 1),
-('2026-08-13', 90000, 'Entretenimiento', 'Videojuego', 1),
-('2026-08-16', 70000, 'Salud', 'Medicamentos', 1),
-('2026-08-18', 55000, 'Transporte', 'Gasolina', 1),
-('2026-08-21', 110000, 'Servicios', 'Electricidad', 1),
-('2026-08-25', 85000, 'Alimentación', 'Mercado', 1),
-('2026-08-28', 40000, 'Entretenimiento', 'Salida con amigos', 1);
+('2026-08-03', 50000, 2, 1, 1, 0, 'Almuerzo', 1),
+('2026-08-06', 30000, 3, 1, 1, 0, 'Bus', 1),
+('2026-08-10', 80000, 8, 0, 1, 0, 'Cine', 1),
+('2026-08-04', 25000, 2, 1, 1, 0, 'Desayuno', 1),
+('2026-08-07', 45000, 3, 1, 1, 0, 'Taxi', 1),
+('2026-08-09', 60000, 4, 1, 1, 0, 'Internet', 1),
+('2026-08-11', 35000, 2, 1, 1, 0, 'Cena', 1),
+('2026-08-13', 90000, 8, 0, 1, 0, 'Videojuego', 1),
+('2026-08-16', 70000, 5, 1, 1, 0, 'Medicamentos', 1),
+('2026-08-18', 55000, 3, 1, 1, 0, 'Gasolina', 1),
+('2026-08-21', 110000, 4, 1, 1, 0, 'Electricidad', 1),
+('2026-08-25', 85000, 2, 1, 1, 0, 'Mercado', 1),
+('2026-08-28', 40000, 8, 0, 1, 0, 'Salida con amigos', 1);
 
 INSERT INTO meta(metFechaInicio, metFechaFin, metMontoObjetivo, metEstado, metNombre, metUsuario)
 VALUES
@@ -371,11 +415,11 @@ CREATE PROCEDURE sp_registrar_gasto(
     IN p_idUsuario INT,
     IN p_monto DECIMAL(12,2),
     IN p_fecha DATE,
-    IN p_categoria VARCHAR(100),
+    IN p_categoria INT,
     IN p_nombre VARCHAR(100)
 )
 BEGIN
-    INSERT INTO gastos (gasMonto, gasFecha, gasCategoria, gasNombre, gasUsuario)
+    INSERT INTO gastos (gasMonto, gasFecha, gasCategoriaId, gasNombre, gasUsuario)
     VALUES (p_monto, p_fecha, p_categoria, p_nombre, p_idUsuario);
 END //
 
@@ -396,14 +440,15 @@ CREATE PROCEDURE sp_gastos_por_categoria(
     IN p_fechaFin DATE
 )
 BEGIN
-    SELECT 
-        gasCategoria AS categoria,
+    SELECT
+        c.catNombre AS categoria,
         COUNT(idGasto) AS cantidad_transacciones,
         SUM(gasMonto) AS total_gastado
-    FROM gastos
-    WHERE gasUsuario = p_idUsuario 
-      AND gasFecha BETWEEN p_fechaInicio AND p_fechaFin
-    GROUP BY gasCategoria
+    FROM gastos g
+    INNER JOIN categorias c ON c.idCategoria = g.gasCategoriaId
+    WHERE g.gasUsuario = p_idUsuario
+      AND g.gasFecha BETWEEN p_fechaInicio AND p_fechaFin
+    GROUP BY c.idCategoria, c.catNombre
     ORDER BY total_gastado DESC;
 END //
 
@@ -464,7 +509,7 @@ CREATE PROCEDURE sp_actualizar_gasto(
     IN p_idGasto INT,
     IN p_monto INT,
     IN p_fecha DATE,
-    IN p_categoria VARCHAR(100),
+    IN p_categoria INT,
     IN p_nombre VARCHAR(100),
     IN p_idUsuario INT
 )
@@ -480,7 +525,7 @@ BEGIN
         SET 
             gasMonto = p_monto,
             gasFecha = p_fecha,
-            gasCategoria = p_categoria,
+            gasCategoriaId = p_categoria,
             gasNombre = p_nombre
         WHERE idGasto = p_idGasto AND gasUsuario = p_idUsuario;
 

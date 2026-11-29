@@ -24,8 +24,11 @@ $sql = "SELECT
                       WHERE g.gasUsuario = ? AND g.gasFecha >= ? AND g.gasFecha < ?), 0) AS total_gastos,
             COALESCE((SELECT SUM(g.gasMonto)
                       FROM gastos g
+                      INNER JOIN categorias c
+                        ON c.idCategoria = g.gasCategoriaId
+                       AND c.catModulo = 'gastos'
                       WHERE g.gasUsuario = ? AND g.gasFecha >= ? AND g.gasFecha < ?
-                        AND g.gasCategoria IN ('Alimentación', 'Transporte', 'Servicios', 'Salud', 'Vivienda', 'Educación')), 0) AS gastos_prioritarios,
+                        AND c.catPrioritaria = 1), 0) AS gastos_prioritarios,
             COALESCE((SELECT SUM(a.ahorMonto) FROM ahorro a
                       WHERE a.ahorUsuario = ? AND a.ahorFecha >= ? AND a.ahorFecha < ?), 0) AS ahorros_registrados,
             COALESCE((SELECT SUM(ap.apmMonto)

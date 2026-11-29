@@ -147,9 +147,12 @@ function obtenerRegistrosReporte(
                          AND (? IS NULL OR i.ingFecha >= ?)
                          AND (? IS NULL OR i.ingFecha < DATE_ADD(?, INTERVAL 1 DAY))",
         "gastos" => "SELECT g.gasFecha AS fecha, 'Gasto' AS tipo,
-                            CONCAT(g.gasCategoria, ' - ', g.gasNombre) AS detalle,
+                            CONCAT(c.catNombre, ' - ', g.gasNombre) AS detalle,
                             g.gasMonto AS monto, '' AS estado
                      FROM gastos g
+                     INNER JOIN categorias c
+                        ON c.idCategoria = g.gasCategoriaId
+                       AND c.catModulo = 'gastos'
                      WHERE g.gasUsuario = ?
                        AND (? IS NULL OR g.gasFecha >= ?)
                        AND (? IS NULL OR g.gasFecha < DATE_ADD(?, INTERVAL 1 DAY))",
