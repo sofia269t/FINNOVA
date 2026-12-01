@@ -6,6 +6,11 @@ if (!isset($_SESSION["usuario_id"])) {
     exit;
 }
 
+if (!empty($_SESSION["usuario_es_administrador"])) {
+    header("Location: menu_administrador.php");
+    exit;
+}
+
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario");
 ?>
 <!DOCTYPE html>

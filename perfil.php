@@ -8,6 +8,8 @@ if (!isset($_SESSION["usuario_id"]) || !filter_var($_SESSION["usuario_id"], FILT
 }
 
 $usuarioId = (int) $_SESSION["usuario_id"];
+$esAdministrador = !empty($_SESSION["usuario_es_administrador"]);
+$paginaInicio = $esAdministrador ? "menu_administrador.php" : "pag.principal.php";
 $editando = ($_GET["editar"] ?? "") === "1";
 
 function redirigirConMensajePerfil(string $mensaje): void
@@ -147,8 +149,8 @@ $usuarioTelefono = htmlspecialchars($usuario["usuTelefono"], ENT_QUOTES, "UTF-8"
 </head>
 <body>
     <header>
-        <a href="pag.principal.php"><img class="logo"src="Estilos/img/logo_img.png" alt="Logo"></a>
-        <a href="pag.principal.php"><img class="logo-nombre"src="Estilos/img/Logo.png" alt="Finnova Logo"></a>
+        <a href="<?= htmlspecialchars($paginaInicio, ENT_QUOTES, "UTF-8") ?>"><img class="logo"src="Estilos/img/logo_img.png" alt="Logo"></a>
+        <a href="<?= htmlspecialchars($paginaInicio, ENT_QUOTES, "UTF-8") ?>"><img class="logo-nombre"src="Estilos/img/Logo.png" alt="Finnova Logo"></a>
         <h1>Perfil</h1>
         
         <div class="user-icon">
@@ -168,16 +170,25 @@ $usuarioTelefono = htmlspecialchars($usuario["usuTelefono"], ENT_QUOTES, "UTF-8"
     <main>
         <div class="menu">
             <ul>
-                <li><a href="ingresos.html">Ingresos</a></li>
-                <li><a href="gastos.html">Gastos</a></li>
-                <li><a href="ahorros.php">Ahorros</a></li>
-                <li><a href="metas.php">Metas</a></li>
-                <li><a href="presupuesto.php">Presupuesto</a></li>
-                <li><a href="reportes/finanzas.php">Reportes</a></li>
-                <li><label for="total-restante"> Total restante:</label>
-                    <input type="text" id="total-restante" name="total-restante" value="$0.00" readonly>
-                
-                </li>
+                <?php if ($esAdministrador): ?>
+                    <li><a href="menu_administrador.php">Panel principal</a></li>
+                    <li><a href="menu_administrador.php#usuarios">Usuarios</a></li>
+                    <li><a href="menu_administrador.php#reportes">Reportes y métricas</a></li>
+                    <li><a href="menu_administrador.php#catalogos">Catálogos y alertas</a></li>
+                    <li><a href="menu_administrador.php#seguridad">Seguridad y respaldos</a></li>
+                    <li><a href="perfil.php">Mi perfil</a></li>
+                    <li><a href="php/logout.php">Cerrar sesión</a></li>
+                <?php else: ?>
+                    <li><a href="ingresos.html">Ingresos</a></li>
+                    <li><a href="gastos.html">Gastos</a></li>
+                    <li><a href="ahorros.php">Ahorros</a></li>
+                    <li><a href="metas.php">Metas</a></li>
+                    <li><a href="presupuesto.php">Presupuesto</a></li>
+                    <li><a href="reportes/finanzas.php">Reportes</a></li>
+                    <li><label for="total-restante"> Total restante:</label>
+                        <input type="text" id="total-restante" name="total-restante" value="$0.00" readonly>
+                    </li>
+                <?php endif; ?>
             </ul>
         </div>
 

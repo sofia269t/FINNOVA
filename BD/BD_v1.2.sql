@@ -138,8 +138,9 @@ CREATE TABLE IF NOT EXISTS aporte_meta(
 
 INSERT INTO usuario (usuNombre, usuApellido, usuTelefono, usuCorreo, usuContraseña, usuAdministrador)
 VALUES
-('Johan', 'Morales', '3001234567', 'johan@gmail.com', '123456', 1),
-('Laura', 'Gomez', '3012345678', 'laura@gmail.com', '123456', 0),
+
+('Johan', 'Morales', '3001234567', 'johan@gmail.com', '123456', 0),
+('Laura', 'Gomez', '3012345678', 'laura@gmail.com', '123456', 1),
 ('Carlos', 'Rodriguez', '3023456789', 'carlos@gmail.com', '123456', 0),
 ('Ana', 'Martinez', '3034567890', 'ana@gmail.com', '123456', 0),
 ('Daniel', 'Perez', '3045678901', 'daniel@gmail.com', '123456', 0),
@@ -151,7 +152,8 @@ VALUES
 
 INSERT INTO administrador(adminNombre, adminCorreo, adminContraseña, usuAdministrador)
 VALUES
-('Administrador Principal', 'admin@finanzas.com', '123456', 1);
+
+('Administrador Principal', 'admin@finanzas.com', '123456', 2);
 
 INSERT INTO ingreso(ingMonto, ingFecha, ingNombre, ingDescripcion, ingFrecuencia, ingUsuario)
 VALUES

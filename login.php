@@ -2,7 +2,10 @@
 require_once __DIR__ . "/php/sesion.php";
 
 if (isset($_SESSION["usuario_id"])) {
-    header("Location: pag.principal.php");
+    $destino = !empty($_SESSION["usuario_es_administrador"])
+        ? "menu_administrador.php"
+        : "pag.principal.php";
+    header("Location: " . $destino);
     exit;
 }
 

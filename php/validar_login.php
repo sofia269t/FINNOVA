@@ -12,11 +12,11 @@ $contraseña = trim($_POST["password"] ?? "");
 
 if ($correo === "" || $contraseña === "") {
     $_SESSION["mensaje"] = "Debe ingresar un correo y una contraseña.";
-    header("Location: login.php");
+    header("Location: ../login.php");
     exit;
 }
 
-$sql = "SELECT idUsuario, usuNombre, usuApellido, usuTelefono, usuCorreo, usuContraseña FROM usuario WHERE usuCorreo = ? LIMIT 1";
+$sql = "SELECT idUsuario, usuNombre, usuApellido, usuTelefono, usuCorreo, usuContraseña, usuAdministrador FROM usuario WHERE usuCorreo = ? LIMIT 1";
 
 $stmt = $conexion->prepare($sql);
 
@@ -28,11 +28,35 @@ $stmt->bind_param("s", $correo);
 $stmt->execute();
 $resultado = $stmt->get_result();
 $usuario = $resultado->fetch_assoc();
+$contraseñaAlmacenada = $usuario["usuContraseña"] ?? null;
 
 if (!$usuario) {
-    $_SESSION["mensaje"] = "No se encontró el usuario, por favor registre su cuenta.";
-    header("Location: ../login.php");
-    exit;
+    $stmt->close();
+
+    $sqlAdministrador = "SELECT u.idUsuario, u.usuNombre, u.usuApellido, u.usuTelefono, u.usuCorreo, u.usuAdministrador, a.adminContraseña AS contraseña_login
+                         FROM administrador a
+                         INNER JOIN usuario u ON u.idUsuario = a.usuAdministrador
+                         WHERE a.adminCorreo = ? AND u.usuAdministrador = 1
+                         LIMIT 1";
+    $stmt = $conexion->prepare($sqlAdministrador);
+
+    if (!$stmt) {
+        die("Error en la consulta de administrador: " . $conexion->error);
+    }
+
+    $stmt->bind_param("s", $correo);
+    $stmt->execute();
+    $resultado = $stmt->get_result();
+    $usuario = $resultado->fetch_assoc();
+    $contraseñaAlmacenada = $usuario["contraseña_login"] ?? null;
+
+    if (!$usuario) {
+        $stmt->close();
+        $conexion->close();
+        $_SESSION["mensaje"] = "No se encontró el usuario, por favor registre su cuenta.";
+        header("Location: ../login.php");
+        exit;
+    }
 }
 
 /*
@@ -53,9 +77,11 @@ if (!$usuario) {
 */
 
 // Validación SIN encriptación (comparación directa de texto plano)
-$passwordValida = ($contraseña === $usuario["usuContraseña"]);
+$passwordValida = ($contraseña === $contraseñaAlmacenada);
 
 if (!$passwordValida) {
+    $stmt->close();
+    $conexion->close();
     $_SESSION["mensaje"] = "Contraseña incorrecta.";
     header("Location: ../login.php");
     exit;
@@ -68,10 +94,15 @@ $_SESSION["usuario_nombre"] = $usuario["usuNombre"];
 $_SESSION["usuario_apellido"] = $usuario["usuApellido"];
 $_SESSION["usuario_correo"] = $usuario["usuCorreo"];
 $_SESSION["usuario_telefono"] = $usuario["usuTelefono"];
+$_SESSION["usuario_es_administrador"] = (int) $usuario["usuAdministrador"] === 1;
 
 $stmt->close();
 $conexion->close();
 
-header("Location: ../pag.principal.php");
+if ($_SESSION["usuario_es_administrador"]) {
+    header("Location: ../menu_administrador.php");
+} else {
+    header("Location: ../pag.principal.php");
+}
 exit;
 ?>
