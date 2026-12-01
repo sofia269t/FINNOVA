@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS usuario(
     usuCorreo VARCHAR(100) NOT NULL,
     usuContraseña VARCHAR(100) NOT NULL,
     usuAdministrador INT NOT NULL DEFAULT 0,
+    usuActivo TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (idUsuario)
 );
 
@@ -47,6 +48,32 @@ VALUES
 (6, 'Vivienda', 'gastos', 1),
 (7, 'Educación', 'gastos', 1),
 (8, 'Entretenimiento', 'gastos', 0);
+
+CREATE TABLE IF NOT EXISTS catalogo_movimientos(
+    idCatalogo INT NOT NULL AUTO_INCREMENT,
+    catTipo ENUM('ingreso', 'gasto') NOT NULL,
+    catNombre VARCHAR(100) NOT NULL,
+    catActivo TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY (idCatalogo),
+    UNIQUE KEY uq_catalogo_movimientos_tipo_nombre (catTipo, catNombre)
+);
+
+INSERT IGNORE INTO catalogo_movimientos (catTipo, catNombre)
+VALUES
+('ingreso', 'Salario'),
+('ingreso', 'Comisión'),
+('ingreso', 'Ventas'),
+('ingreso', 'Trabajo independiente'),
+('ingreso', 'Pensión'),
+('ingreso', 'Bono'),
+('gasto', 'Alimentación'),
+('gasto', 'Transporte'),
+('gasto', 'Servicios'),
+('gasto', 'Arriendo'),
+('gasto', 'Salud'),
+('gasto', 'Educación'),
+('gasto', 'Entretenimiento'),
+('gasto', 'Mercado');
 
 CREATE TABLE IF NOT EXISTS ingreso(
     idIngreso INT NOT NULL AUTO_INCREMENT,
@@ -920,11 +947,11 @@ DELIMITER ;
 
 
 CALL sp_gastos_por_categoria(1, '2026-08-01', '2026-08-31');
-CALL Finnova.sp_actualizar_gasto(2, 5000, '2026-10-26', 'Alimentación', 'arroz con pollo de la esquina', 1);
+CALL Finnova.sp_actualizar_gasto(2, 5000, '2026-10-26', 2, 'arroz con pollo de la esquina', 1);
 CALL Finnova.sp_actualizar_usuario(5, 'Juan miguel', 'Rodriguez Perez', '13543523', 'juan23@gmail.com', 'arroz con pollo', 0);
 CALL Finnova.sp_crear_meta('2026-10-07','2027-10-07', 1000000,'En progreso', 'el viaje soñado', NULL, 5);
 CALL Finnova.sp_crear_usuario('Jose Antonio ', 'Rodriguez Rodriguez', '32455465', 'josefito@gmail.com', 'pan con arroz', 0);
-CALL Finnova.sp_registrar_gasto(5, 100000, '2026-09-26', 'Varios', 'cumpleaños');
+CALL Finnova.sp_registrar_gasto(5, 100000, '2026-09-26', 1, 'cumpleaños');
 CALL Finnova.sp_registrar_ingreso(1, 1750000, '2026-09-25', 'Salario');
 
 -- Ejemplos para probar la decisión de finalización (ejecutar manualmente):

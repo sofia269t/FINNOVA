@@ -10,3 +10,48 @@ if (session_status() === PHP_SESSION_NONE) {
     ]);
     session_start();
 }
+
+// Comprueba el estado en la base de datos en cada página protegida, no solo al iniciar sesión.
+$paginaActual = basename($_SERVER["SCRIPT_NAME"] ?? "");
+$paginasSinControlActivo = ["cuenta_desactivada.php", "logout.php"];
+if (isset($_SESSION["usuario_id"]) && !in_array($paginaActual, $paginasSinControlActivo, true)) {
+    require_once __DIR__ . "/conexion.php";
+    $usuarioId = (int) $_SESSION["usuario_id"];
+    $stmt = $conexion->prepare("SELECT usuActivo FROM usuario WHERE idUsuario = ?");
+
+    if (!$stmt) {
+        error_log("No se pudo verificar el estado de la cuenta: " . $conexion->error);
+        http_response_code(500);
+        exit("No fue posible verificar el estado de tu cuenta.");
+    }
+
+    $stmt->bind_param("i", $usuarioId);
+    if (!$stmt->execute()) {
+        error_log("No se pudo verificar el estado de la cuenta: " . $stmt->error);
+        $stmt->close();
+        http_response_code(500);
+        exit("No fue posible verificar el estado de tu cuenta.");
+    }
+
+    $cuenta = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    // Se deja abierta porque la página que incluyó esta sesión puede reutilizarla.
+
+    if (!$cuenta) {
+        $_SESSION = [];
+        session_destroy();
+        http_response_code(401);
+        exit("La cuenta ya no está disponible. Inicia sesión nuevamente.");
+    }
+
+    if ((int) $cuenta["usuActivo"] !== 1) {
+        // Calcula la raíz de la aplicación para funcionar desde php/, reportes/ o la raíz.
+        $rutaActual = str_replace("\\", "/", $_SERVER["SCRIPT_NAME"] ?? "");
+        $raizAplicacion = preg_replace("~/(?:php|reportes)(?:/.*)?$~", "", $rutaActual);
+        if ($raizAplicacion === $rutaActual) {
+            $raizAplicacion = rtrim(dirname($rutaActual), "/");
+        }
+        header("Location: " . $raizAplicacion . "/php/cuenta_desactivada.php");
+        exit;
+    }
+}

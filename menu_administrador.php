@@ -16,7 +16,7 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador"
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">x
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de administrador | FINNOVA</title>
     <link rel="stylesheet" href="Estilos/pag.principal.css?v=2">
@@ -45,9 +45,10 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador"
         <nav class="menu" aria-label="Menú de administrador">
             <ul>
                 <li><a href="menu_administrador.php">Panel principal</a></li>
-                <li><a href="#usuarios">Usuarios</a></li>
-                <li><a href="#reportes">Reportes y métricas</a></li>
-                <li><a href="#catalogos">Catálogos y alertas</a></li>
+                <!-- El acceso abre la lista donde se activan o desactivan las cuentas. -->
+                <li><a href="admin_usuarios.php">Usuarios</a></li>
+                <li><a href="reportes/usuarios.php">Reportes y métricas</a></li>
+                <li><a href="admin_catalogos.php">Catálogos</a></li>
                 <li><a href="#seguridad">Seguridad y respaldos</a></li>
                 <li><a href="perfil.php">Mi perfil</a></li>
                 <li><a href="php/logout.php">Cerrar sesión</a></li>
@@ -63,14 +64,17 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador"
                 <article class="opcion-admin" id="usuarios">
                     <h3>Usuarios</h3>
                     <p>Ver usuarios registrados, habilitar o bloquear cuentas y administrar otros administradores.</p>
+                    <a class="enlace-admin" href="admin_usuarios.php">Administrar usuarios</a>
                 </article>
                 <article class="opcion-admin" id="reportes">
                     <h3>Reportes y métricas</h3>
-                    <p>Consultar reportes generales y estadísticas globales de uso.</p>
+                    <p>Consultar usuarios activos y desactivados, ver sus gráficas y descargar el reporte en PDF.</p>
+                    <a class="enlace-admin" href="reportes/usuarios.php">Ver reportes y métricas</a>
                 </article>
                 <article class="opcion-admin" id="catalogos">
-                    <h3>Catálogos y alertas</h3>
-                    <p>Gestionar categorías predeterminadas, metas disponibles y alertas o notificaciones del sistema.</p>
+                    <h3>Catálogos</h3>
+                    <p>Administrar los nombres predeterminados que los usuarios pueden elegir para ingresos y gastos.</p>
+                    <a class="enlace-admin" href="admin_catalogos.php">Administrar catálogos</a>
                 </article>
                 <article class="opcion-admin" id="seguridad">
                     <h3>Seguridad y respaldos</h3>

@@ -34,17 +34,18 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
-$nombreEntrada = $_POST["nombre"] ?? "";
+$nombreCatalogoEntrada = $_POST["catalogo_nombre"] ?? "";
+$nombrePersonalizadoEntrada = $_POST["nombre_personalizado"] ?? "";
 $montoEntrada = $_POST["monto"] ?? "";
 $frecuenciaEntrada = $_POST["frecuencia"] ?? "";
 $descripcionEntrada = $_POST["descripcion"] ?? "";
 
-if (!is_string($nombreEntrada) || !is_string($montoEntrada)
+if (!is_string($nombreCatalogoEntrada) || !is_string($nombrePersonalizadoEntrada)
+    || !is_string($montoEntrada)
     || !is_string($frecuenciaEntrada) || !is_string($descripcionEntrada)) {
     mostrar_error_ingreso(400, "Los datos enviados no son válidos.");
 }
 
-$nombre = trim($nombreEntrada);
 $frecuencia = $frecuenciaEntrada;
 $descripcion = isset($_POST["activar-descripcion"]) ? trim($descripcionEntrada) : "";
 $recordatorios = isset($_POST["recordatorios"]) ? 1 : 0;
@@ -52,10 +53,6 @@ $recordatorios = isset($_POST["recordatorios"]) ? 1 : 0;
 if ((isset($_POST["activar-descripcion"]) && $_POST["activar-descripcion"] !== "1")
     || (isset($_POST["recordatorios"]) && $_POST["recordatorios"] !== "1")) {
     mostrar_error_ingreso(400, "Las opciones seleccionadas no son válidas.");
-}
-
-if ($nombre === "" || strlen($nombre) > 100) {
-    mostrar_error_ingreso(400, "El nombre del ingreso es obligatorio y no debe superar 100 caracteres.");
 }
 
 if (!is_numeric($montoEntrada) || !is_finite((float) $montoEntrada)
@@ -72,6 +69,22 @@ if (strlen($descripcion) > 200) {
 }
 
 require_once __DIR__ . "/conexion.php";
+require_once __DIR__ . "/funciones_catalogo_movimientos.php";
+try {
+    $nombre = resolverNombreMovimiento(
+        $conexion,
+        "ingreso",
+        $nombreCatalogoEntrada,
+        $nombrePersonalizadoEntrada
+    );
+} catch (InvalidArgumentException $error) {
+    $conexion->close();
+    mostrar_error_ingreso(400, $error->getMessage());
+} catch (RuntimeException $error) {
+    $conexion->close();
+    mostrar_error_ingreso(500, "No fue posible validar el nombre seleccionado.");
+}
+
 $monto = (float) $montoEntrada;
 $usuarioId = (int) $_SESSION["usuario_id"];
 $stmt = $conexion->prepare(

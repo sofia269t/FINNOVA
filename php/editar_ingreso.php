@@ -92,22 +92,46 @@ if (!$ingreso) {
     mostrar_error_edicion(404, "No se encontró ese ingreso entre tus registros.");
 }
 
+require_once __DIR__ . "/funciones_catalogo_movimientos.php";
+try {
+    $nombresIngreso = obtenerOpcionesNombreMovimiento($conexion, "ingreso");
+} catch (RuntimeException $error) {
+    $conexion->close();
+    mostrar_error_edicion(500, "No fue posible cargar las opciones de nombres.");
+}
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     // Obtiene y valida todos los campos enviados antes de actualizar la fila.
-    $nombreEntrada = $_POST["nombre"] ?? "";
+    $nombreCatalogoEntrada = $_POST["catalogo_nombre"] ?? "";
+    $nombrePersonalizadoEntrada = $_POST["nombre_personalizado"] ?? "";
     $montoEntrada = $_POST["monto"] ?? "";
     $fechaEntrada = $_POST["fecha"] ?? "";
     $frecuenciaEntrada = $_POST["frecuencia"] ?? "";
     $descripcionEntrada = $_POST["descripcion"] ?? "";
 
-    if (!is_string($nombreEntrada) || !is_string($montoEntrada)
+    if (!is_string($nombreCatalogoEntrada) || !is_string($nombrePersonalizadoEntrada)
+        || !is_string($montoEntrada)
         || !is_string($fechaEntrada) || !is_string($frecuenciaEntrada)
         || !is_string($descripcionEntrada)) {
         $conexion->close();
         mostrar_error_edicion(400, "Los datos enviados no son válidos.");
     }
 
-    $nombre = trim($nombreEntrada);
+    try {
+        $nombre = resolverNombreMovimiento(
+            $conexion,
+            "ingreso",
+            $nombreCatalogoEntrada,
+            $nombrePersonalizadoEntrada
+        );
+    } catch (InvalidArgumentException $error) {
+        $conexion->close();
+        mostrar_error_edicion(400, $error->getMessage());
+    } catch (RuntimeException $error) {
+        $conexion->close();
+        mostrar_error_edicion(500, "No fue posible validar el nombre seleccionado.");
+    }
+
     $frecuencia = $frecuenciaEntrada;
     $fecha = $fechaEntrada;
     $descripcion = isset($_POST["activar-descripcion"]) ? trim($descripcionEntrada) : "";
@@ -120,11 +144,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         || (isset($_POST["recordatorios"]) && $_POST["recordatorios"] !== "1")) {
         $conexion->close();
         mostrar_error_edicion(400, "Las opciones seleccionadas no son válidas.");
-    }
-
-    if ($nombre === "" || strlen($nombre) > 100) {
-        $conexion->close();
-        mostrar_error_edicion(400, "El nombre del ingreso es obligatorio y no debe superar 100 caracteres.");
     }
 
     if (!is_numeric($montoEntrada) || !is_finite((float) $montoEntrada)
@@ -186,10 +205,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
+$catalogoSeleccionado = "otro";
+$nombrePersonalizadoActual = (string) $ingreso["ingNombre"];
+foreach ($nombresIngreso as $opcion) {
+    if ((string) $opcion["catNombre"] === $nombrePersonalizadoActual) {
+        $catalogoSeleccionado = (string) $opcion["idCatalogo"];
+        $nombrePersonalizadoActual = "";
+        break;
+    }
+}
+
 $conexion->close();
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario", ENT_QUOTES, "UTF-8");
 $tokenCSRF = htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8");
-$nombreActual = htmlspecialchars($ingreso["ingNombre"], ENT_QUOTES, "UTF-8");
+$nombrePersonalizadoActual = htmlspecialchars($nombrePersonalizadoActual, ENT_QUOTES, "UTF-8");
 $montoActual = htmlspecialchars((string) $ingreso["ingMonto"], ENT_QUOTES, "UTF-8");
 $fechaActual = htmlspecialchars($ingreso["ingFecha"], ENT_QUOTES, "UTF-8");
 $descripcionActual = htmlspecialchars($ingreso["ingDescripcion"], ENT_QUOTES, "UTF-8");
@@ -254,8 +283,18 @@ $frecuenciaActual = $ingreso["ingFrecuencia"];
                 <div class="campos-principales">
                     <div class="campo-formulario">
                         <label for="nombre-ingreso">Nombre del ingreso</label>
-                        <input id="nombre-ingreso" name="nombre" type="text"
-                               value="<?= $nombreActual ?>" maxlength="100" required>
+                        <select id="nombre-ingreso" name="catalogo_nombre" required>
+                            <?php foreach ($nombresIngreso as $opcion): ?>
+                                <option value="<?= (int) $opcion["idCatalogo"] ?>"
+                                    <?= $catalogoSeleccionado === (string) $opcion["idCatalogo"] ? "selected" : "" ?>>
+                                    <?= htmlspecialchars($opcion["catNombre"], ENT_QUOTES, "UTF-8") ?>
+                                </option>
+                            <?php endforeach; ?>
+                            <option value="otro" <?= $catalogoSeleccionado === "otro" ? "selected" : "" ?>>Otro</option>
+                        </select>
+                        <label for="nombre-personalizado">Nombre personalizado (si eliges «Otro»)</label>
+                        <input id="nombre-personalizado" name="nombre_personalizado" type="text"
+                               value="<?= $nombrePersonalizadoActual ?>" maxlength="100">
                     </div>
 
                     <div class="campo-formulario">

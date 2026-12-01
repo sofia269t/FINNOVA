@@ -7,6 +7,16 @@ if (!isset($_SESSION["usuario_id"])) {
 }
 
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario", ENT_QUOTES, "UTF-8");
+require_once __DIR__ . "/conexion.php";
+require_once __DIR__ . "/funciones_catalogo_movimientos.php";
+try {
+    $nombresIngreso = obtenerOpcionesNombreMovimiento($conexion, "ingreso");
+} catch (RuntimeException $error) {
+    $conexion->close();
+    http_response_code(500);
+    exit("No fue posible cargar las opciones de nombres para ingresos.");
+}
+$conexion->close();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -63,9 +73,19 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario", ENT_
 
                 <div class="campos-principales">
                     <div class="campo-formulario">
-                        <label for="nombre-ingreso">Ingrese el nombre de su ingreso</label>
-                        <input id="nombre-ingreso" name="nombre" type="text"
-                               placeholder="Salario" maxlength="100" required>
+                        <label for="nombre-ingreso">Nombre del ingreso</label>
+                        <select id="nombre-ingreso" name="catalogo_nombre" required>
+                            <option value="">Selecciona una opción</option>
+                            <?php foreach ($nombresIngreso as $opcion): ?>
+                                <option value="<?= (int) $opcion["idCatalogo"] ?>">
+                                    <?= htmlspecialchars($opcion["catNombre"], ENT_QUOTES, "UTF-8") ?>
+                                </option>
+                            <?php endforeach; ?>
+                            <option value="otro">Otro</option>
+                        </select>
+                        <label for="nombre-personalizado">Nombre personalizado (si eliges «Otro»)</label>
+                        <input id="nombre-personalizado" name="nombre_personalizado" type="text"
+                               placeholder="Escribe el nombre" maxlength="100">
                     </div>
 
                     <div class="campo-formulario">

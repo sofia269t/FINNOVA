@@ -16,7 +16,9 @@ if ($correo === "" || $contraseña === "") {
     exit;
 }
 
-$sql = "SELECT idUsuario, usuNombre, usuApellido, usuTelefono, usuCorreo, usuContraseña, usuAdministrador FROM usuario WHERE usuCorreo = ? LIMIT 1";
+$sql = "SELECT idUsuario, usuNombre, usuApellido, usuTelefono, usuCorreo,
+               usuContraseña, usuAdministrador, usuActivo
+        FROM usuario WHERE usuCorreo = ? LIMIT 1";
 
 $stmt = $conexion->prepare($sql);
 
@@ -33,7 +35,9 @@ $contraseñaAlmacenada = $usuario["usuContraseña"] ?? null;
 if (!$usuario) {
     $stmt->close();
 
-    $sqlAdministrador = "SELECT u.idUsuario, u.usuNombre, u.usuApellido, u.usuTelefono, u.usuCorreo, u.usuAdministrador, a.adminContraseña AS contraseña_login
+    $sqlAdministrador = "SELECT u.idUsuario, u.usuNombre, u.usuApellido, u.usuTelefono,
+                                u.usuCorreo, u.usuAdministrador, u.usuActivo,
+                                a.adminContraseña AS contraseña_login
                          FROM administrador a
                          INNER JOIN usuario u ON u.idUsuario = a.usuAdministrador
                          WHERE a.adminCorreo = ? AND u.usuAdministrador = 1
@@ -95,11 +99,15 @@ $_SESSION["usuario_apellido"] = $usuario["usuApellido"];
 $_SESSION["usuario_correo"] = $usuario["usuCorreo"];
 $_SESSION["usuario_telefono"] = $usuario["usuTelefono"];
 $_SESSION["usuario_es_administrador"] = (int) $usuario["usuAdministrador"] === 1;
+// Permite enviar al usuario con cuenta inactiva al aviso de reactivación.
+$_SESSION["usuario_activo"] = (int) $usuario["usuActivo"] === 1;
 
 $stmt->close();
 $conexion->close();
 
-if ($_SESSION["usuario_es_administrador"]) {
+if (!$_SESSION["usuario_activo"]) {
+    header("Location: cuenta_desactivada.php");
+} elseif ($_SESSION["usuario_es_administrador"]) {
     header("Location: ../menu_administrador.php");
 } else {
     header("Location: ../pag.principal.php");

@@ -1,0 +1,61 @@
+/* Estilos sencillos para que el aviso de cuenta sea legible en cualquier pantalla. */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    display: grid;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    place-items: center;
+    color: #30343b;
+    background: #f5f8fc;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.aviso-cuenta {
+    width: min(100%, 480px);
+    padding: 32px;
+    border: 1px solid #e1eaf4;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(11 61 145 / 8%);
+    text-align: center;
+}
+
+.aviso-cuenta img {
+    width: min(100%, 220px);
+    height: auto;
+}
+
+.aviso-cuenta h1 {
+    color: #0b3d91;
+    font-size: 24px;
+}
+
+.aviso-cuenta p {
+    line-height: 1.5;
+}
+
+.aviso-cuenta button {
+    margin: 12px 0;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    background: #0b3d91;
+    font: inherit;
+    cursor: pointer;
+}
+
+.aviso-cuenta button:hover {
+    background: #082d6b;
+}
+
+.aviso-cuenta a {
+    display: block;
+    margin-top: 8px;
+    color: #0b3d91;
+}

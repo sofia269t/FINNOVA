@@ -43,3 +43,388 @@
     font-size: 15px;
     line-height: 1.6;
 }
+
+/* Presenta el enlace a la lista de cuentas como una acción clara del panel. */
+.enlace-admin {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    color: #fff;
+    background: #0b3d91;
+    text-decoration: none;
+}
+
+.enlace-admin:hover {
+    background: #082d6b;
+}
+
+/* Permite consultar la lista completa en pantallas pequeñas sin romper el diseño. */
+.admin-usuarios {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px 36px;
+}
+
+.admin-usuarios > h2 {
+    color: #0b3d91;
+}
+
+.admin-usuarios > p {
+    color: #5b6b7d;
+    line-height: 1.5;
+}
+
+.tabla-usuarios-contenedor {
+    overflow-x: auto;
+    margin-top: 20px;
+    border: 1px solid #e1eaf4;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.tabla-usuarios {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabla-usuarios th,
+.tabla-usuarios td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e1eaf4;
+}
+
+.tabla-usuarios th {
+    color: #0b3d91;
+    background: #f5f8fc;
+}
+
+.tabla-usuarios form {
+    margin: 0;
+}
+
+.tabla-usuarios form.formulario-rol {
+    margin-top: 6px;
+}
+
+.boton-estado {
+    padding: 8px 12px;
+    border: 1px solid #0b3d91;
+    border-radius: 5px;
+    color: #fff;
+    background: #0b3d91;
+    font: inherit;
+    cursor: pointer;
+}
+
+.boton-estado.desactivar {
+    border-color: #b42318;
+    background: #b42318;
+}
+
+.boton-estado.degradar {
+    border-color: #9a6700;
+    background: #9a6700;
+}
+
+.boton-estado.promover {
+    border-color: #15803d;
+    background: #15803d;
+}
+
+.boton-estado:hover {
+    filter: brightness(.9);
+}
+
+.mensaje-admin {
+    padding: 12px 14px;
+    border: 1px solid #a6d7b5;
+    border-radius: 6px;
+    color: #155724 !important;
+    background: #eef8f0;
+}
+
+.volver-admin {
+    margin-top: 20px;
+}
+
+.reporte-usuarios {
+    max-width: 1050px;
+}
+
+.metricas-usuarios,
+.graficas-usuarios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.metrica-usuario,
+.grafica-usuario {
+    padding: 22px;
+    border: 1px solid #e1eaf4;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(11, 61, 145, 0.06);
+}
+
+.metrica-usuario h3,
+.grafica-usuario h3 {
+    margin: 0 0 14px;
+    color: #0b3d91;
+    font-size: 17px;
+}
+
+.metrica-usuario p {
+    margin: 0;
+    color: #25364a;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.metrica-usuario span {
+    display: inline-block;
+    margin-top: 5px;
+    color: #5b6b7d;
+    font-size: 14px;
+}
+
+.metrica-activos {
+    border-top: 4px solid #15803d;
+}
+
+.metrica-desactivados {
+    border-top: 4px solid #b42318;
+}
+
+.grafica-usuario {
+    min-height: 245px;
+}
+
+.grafica-donut {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    margin: 0 auto;
+}
+
+.grafica-donut svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.grafica-donut circle {
+    fill: none;
+    stroke-width: 12;
+}
+
+.donut-fondo {
+    stroke: #e8edf3;
+}
+
+.donut-activos {
+    stroke: #15803d;
+}
+
+.donut-desactivados {
+    stroke: #b42318;
+}
+
+.donut-total {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #25364a;
+}
+
+.donut-total strong {
+    font-size: 25px;
+}
+
+.donut-total span {
+    color: #5b6b7d;
+    font-size: 13px;
+}
+
+.leyenda-usuarios {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin: 15px 0 0;
+    padding: 0;
+    color: #425466;
+    font-size: 14px;
+    list-style: none;
+}
+
+.leyenda-usuarios li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.leyenda-color {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+.color-activos {
+    background: #15803d;
+}
+
+.color-desactivados {
+    background: #b42318;
+}
+
+.barras-usuarios {
+    display: grid;
+    gap: 26px;
+    margin-top: 34px;
+}
+
+.barra-etiqueta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #425466;
+}
+
+.barra-fondo {
+    height: 20px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #e8edf3;
+}
+
+.barra-fondo span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+}
+
+.barra-activos {
+    background: #15803d;
+}
+
+.barra-desactivados {
+    background: #b42318;
+}
+
+.sin-usuarios {
+    margin-top: 20px;
+    color: #5b6b7d;
+}
+
+.enlace-secundario {
+    margin-left: 8px;
+    color: #0b3d91;
+    background: #eaf1fb;
+}
+
+.enlace-secundario:hover {
+    color: #fff;
+}
+
+@media (max-width: 520px) {
+    .enlace-secundario {
+        margin-left: 0;
+    }
+}
+
+.formulario-catalogo {
+    margin: 22px 0;
+    padding: 20px;
+    border: 1px solid #e1eaf4;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.formulario-catalogo h3 {
+    margin-bottom: 14px;
+    color: #0b3d91;
+}
+
+.formulario-catalogo form {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) minmax(180px, 2fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.formulario-catalogo label {
+    grid-row: 1;
+    color: #425466;
+    font-weight: 600;
+}
+
+.formulario-catalogo select,
+.formulario-catalogo input,
+.tabla-catalogos select,
+.tabla-catalogos input {
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #cbd7e5;
+    border-radius: 5px;
+    background: #fff;
+    color: #25364a;
+    font: inherit;
+}
+
+.formulario-catalogo select {
+    grid-row: 2;
+}
+
+.formulario-catalogo input {
+    grid-row: 2;
+}
+
+.formulario-catalogo button {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+}
+
+.tabla-catalogos {
+    min-width: 700px;
+}
+
+.tabla-catalogos select,
+.tabla-catalogos input {
+    width: 100%;
+}
+
+.acciones-catalogo {
+    min-width: 175px;
+    white-space: nowrap;
+}
+
+.tabla-usuarios form.formulario-estado-catalogo {
+    display: inline-block;
+    margin: 6px 0 0;
+}
+
+.formulario-catalogo button,
+.tabla-catalogos button {
+    font: inherit;
+}
+
+@media (max-width: 620px) {
+    .formulario-catalogo form {
+        grid-template-columns: 1fr;
+    }
+
+    .formulario-catalogo label,
+    .formulario-catalogo select,
+    .formulario-catalogo input,
+    .formulario-catalogo button {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}

@@ -80,6 +80,24 @@ if (!$resultadoCategorias) {
 }
 $categorias = $resultadoCategorias->fetch_all(MYSQLI_ASSOC);
 
+require_once __DIR__ . "/funciones_catalogo_movimientos.php";
+try {
+    $nombresGasto = obtenerOpcionesNombreMovimiento($conexion, "gasto");
+} catch (RuntimeException $error) {
+    $conexion->close();
+    http_response_code(500);
+    exit("No fue posible cargar las opciones de nombres.");
+}
+$catalogoSeleccionado = "otro";
+$nombrePersonalizadoActual = (string) $gasto["gasNombre"];
+foreach ($nombresGasto as $opcion) {
+    if ((string) $opcion["catNombre"] === $nombrePersonalizadoActual) {
+        $catalogoSeleccionado = (string) $opcion["idCatalogo"];
+        $nombrePersonalizadoActual = "";
+        break;
+    }
+}
+
 $subgastosActuales = [];
 $stmtSubgastos = $conexion->prepare(
     "SELECT subNombre, subMonto FROM subgastos WHERE subGasto = ? ORDER BY idSubgasto"
@@ -112,9 +130,12 @@ $esPasoAgregarSubgasto = $_SERVER["REQUEST_METHOD"] === "POST"
     && is_string($accion)
     && $accion === "agregar_subgasto";
 $esPasoFormulario = $_SERVER["REQUEST_METHOD"] === "POST";
-$formNombre = $esPasoFormulario && is_string($_POST["nombre"] ?? null)
-    ? trim($_POST["nombre"])
-    : $gasto["gasNombre"];
+$formCatalogoNombre = $esPasoFormulario && is_string($_POST["catalogo_nombre"] ?? null)
+    ? $_POST["catalogo_nombre"]
+    : $catalogoSeleccionado;
+$formNombrePersonalizado = $esPasoFormulario && is_string($_POST["nombre_personalizado"] ?? null)
+    ? trim($_POST["nombre_personalizado"])
+    : $nombrePersonalizadoActual;
 $formCategoria = $esPasoFormulario && is_string($_POST["categoria"] ?? null)
     ? (int) $_POST["categoria"]
     : (int) $gasto["gasCategoriaId"];
@@ -149,7 +170,8 @@ if ($esPasoFormulario && is_array($_POST["subgastos"] ?? null)) {
 $filasSubgastos = max(1, count($subgastosFormulario) + ($esPasoAgregarSubgasto ? 1 : 0));
 
 if ($esPasoFormulario && !$esPasoAgregarSubgasto) {
-    $nombre = trim(is_string($_POST["nombre"] ?? null) ? $_POST["nombre"] : "");
+    $nombreCatalogoEntrada = $_POST["catalogo_nombre"] ?? "";
+    $nombrePersonalizadoEntrada = $_POST["nombre_personalizado"] ?? "";
     $categoriaEntrada = $_POST["categoria"] ?? "";
     $categoriaId = is_string($categoriaEntrada)
         ? filter_var($categoriaEntrada, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]])
@@ -163,12 +185,30 @@ if ($esPasoFormulario && !$esPasoAgregarSubgasto) {
     $mostrarEntrada = $_POST["mostrar_en_prioritarios"] ?? "";
     $montoEntrada = $_POST["monto"] ?? "";
 
-    if ($nombre === "" || preg_match_all('/./us', $nombre, $coincidenciasNombre) === false
-        || count($coincidenciasNombre[0]) > 100 || $categoriaId === false || !$fechaValida
+    if (!is_string($nombreCatalogoEntrada) || !is_string($nombrePersonalizadoEntrada)
+        || $categoriaId === false || !$fechaValida
         || !is_string($mostrarEntrada) || !in_array($mostrarEntrada, ["0", "1"], true)) {
         $conexion->close();
         http_response_code(400);
         exit("Revisa el nombre, la categoría, la fecha y las opciones de prioridad.");
+    }
+
+    try {
+        $nombre = resolverNombreMovimiento(
+            $conexion,
+            "gasto",
+            $nombreCatalogoEntrada,
+            $nombrePersonalizadoEntrada
+        );
+    } catch (InvalidArgumentException $error) {
+        $conexion->close();
+        http_response_code(400);
+        exit(htmlspecialchars($error->getMessage(), ENT_QUOTES, "UTF-8"));
+    } catch (RuntimeException $error) {
+        $conexion->close();
+        error_log("No fue posible validar el nombre del gasto: " . $error->getMessage());
+        http_response_code(500);
+        exit("No fue posible validar el nombre seleccionado.");
     }
 
     $tieneSubgastos = ($_POST["tiene_subgastos"] ?? "") === "1";
@@ -336,7 +376,7 @@ if ($esPasoFormulario && !$esPasoAgregarSubgasto) {
 $conexion->close();
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario", ENT_QUOTES, "UTF-8");
 $tokenCSRF = htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8");
-$nombreVisible = htmlspecialchars($formNombre, ENT_QUOTES, "UTF-8");
+$nombrePersonalizadoVisible = htmlspecialchars($formNombrePersonalizado, ENT_QUOTES, "UTF-8");
 $montoVisible = htmlspecialchars((string) $formMonto, ENT_QUOTES, "UTF-8");
 $fechaVisible = htmlspecialchars($formFecha, ENT_QUOTES, "UTF-8");
 ?>
@@ -394,8 +434,19 @@ $fechaVisible = htmlspecialchars($formFecha, ENT_QUOTES, "UTF-8");
 
                 <div class="campo-formulario">
                     <label for="nombre">Nombre del gasto</label>
-                    <input id="nombre" name="nombre" type="text" maxlength="100"
-                           value="<?= $nombreVisible ?>" required>
+                    <select id="nombre" name="catalogo_nombre" required>
+                        <?php foreach ($nombresGasto as $opcion): ?>
+                            <?php $idNombre = (string) $opcion["idCatalogo"]; ?>
+                            <option value="<?= (int) $opcion["idCatalogo"] ?>"
+                                <?= $formCatalogoNombre === $idNombre ? "selected" : "" ?>>
+                                <?= htmlspecialchars($opcion["catNombre"], ENT_QUOTES, "UTF-8") ?>
+                            </option>
+                        <?php endforeach; ?>
+                        <option value="otro" <?= $formCatalogoNombre === "otro" ? "selected" : "" ?>>Otro</option>
+                    </select>
+                    <label for="nombre-personalizado">Nombre personalizado (si eliges «Otro»)</label>
+                    <input id="nombre-personalizado" name="nombre_personalizado" type="text" maxlength="100"
+                           value="<?= $nombrePersonalizadoVisible ?>">
                 </div>
                 <div class="campo-formulario">
                     <label for="categoria">Categoría</label>

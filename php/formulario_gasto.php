@@ -24,6 +24,7 @@ if ($esPasoFormulario) {
 }
 
 require_once __DIR__ . "/conexion.php";
+require_once __DIR__ . "/funciones_catalogo_movimientos.php";
 $resultadoCategorias = $conexion->query(
     "SELECT idCategoria, catNombre, catPrioritaria
      FROM categorias
@@ -37,6 +38,13 @@ if (!$resultadoCategorias) {
     exit("No fue posible cargar el formulario de gastos.");
 }
 $categorias = $resultadoCategorias->fetch_all(MYSQLI_ASSOC);
+try {
+    $nombresGasto = obtenerOpcionesNombreMovimiento($conexion, "gasto");
+} catch (RuntimeException $error) {
+    $conexion->close();
+    http_response_code(500);
+    exit("No fue posible cargar las opciones de nombres para gastos.");
+}
 $conexion->close();
 
 $categoriaPredeterminada = 0;
@@ -73,8 +81,11 @@ foreach ($categorias as $categoria) {
     }
 }
 
-$formNombre = $esPasoFormulario && is_string($_POST["nombre"] ?? null)
-    ? trim($_POST["nombre"])
+$formCatalogoNombre = $esPasoFormulario && is_string($_POST["catalogo_nombre"] ?? null)
+    ? $_POST["catalogo_nombre"]
+    : "";
+$formNombrePersonalizado = $esPasoFormulario && is_string($_POST["nombre_personalizado"] ?? null)
+    ? trim($_POST["nombre_personalizado"])
     : "";
 $formMonto = $esPasoFormulario && is_string($_POST["monto"] ?? null)
     ? $_POST["monto"]
@@ -166,8 +177,20 @@ $error = isset($_GET["error"]) && $_GET["error"] === "datos";
 
                 <div class="campo-formulario">
                     <label for="nombre">Nombre del gasto</label>
-                    <input id="nombre" name="nombre" type="text" maxlength="100"
-                           value="<?= htmlspecialchars($formNombre, ENT_QUOTES, "UTF-8") ?>" required>
+                    <select id="nombre" name="catalogo_nombre" required>
+                        <option value="">Selecciona una opción</option>
+                        <?php foreach ($nombresGasto as $opcion): ?>
+                            <?php $idNombre = (string) $opcion["idCatalogo"]; ?>
+                            <option value="<?= (int) $opcion["idCatalogo"] ?>"
+                                <?= $formCatalogoNombre === $idNombre ? "selected" : "" ?>>
+                                <?= htmlspecialchars($opcion["catNombre"], ENT_QUOTES, "UTF-8") ?>
+                            </option>
+                        <?php endforeach; ?>
+                        <option value="otro" <?= $formCatalogoNombre === "otro" ? "selected" : "" ?>>Otro</option>
+                    </select>
+                    <label for="nombre-personalizado">Nombre personalizado (si eliges «Otro»)</label>
+                    <input id="nombre-personalizado" name="nombre_personalizado" type="text" maxlength="100"
+                           value="<?= htmlspecialchars($formNombrePersonalizado, ENT_QUOTES, "UTF-8") ?>">
                 </div>
 
                 <div class="campo-formulario">

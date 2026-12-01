@@ -18,7 +18,8 @@ if (!is_string($tokenEnviado) || !isset($_SESSION["csrf_token"])
     exit("La solicitud expiró. Vuelve a cargar el formulario e inténtalo de nuevo.");
 }
 
-$nombreEntrada = $_POST["nombre"] ?? "";
+$nombreCatalogoEntrada = $_POST["catalogo_nombre"] ?? "";
+$nombrePersonalizadoEntrada = $_POST["nombre_personalizado"] ?? "";
 $categoriaEntrada = $_POST["categoria"] ?? "";
 $montoEntrada = $_POST["monto"] ?? "";
 $fecha = $_POST["fecha"] ?? "";
@@ -26,16 +27,18 @@ $subgastosEntrada = $_POST["subgastos"] ?? [];
 $tieneSubgastos = ($_POST["tiene_subgastos"] ?? "") === "1";
 $esPrioritario = ($_POST["es_prioritario"] ?? "") === "1";
 $mostrarEnPrioritariosEntrada = $_POST["mostrar_en_prioritarios"] ?? "1";
-$nombre = is_string($nombreEntrada) ? trim($nombreEntrada) : "";
+$nombreCatalogo = is_string($nombreCatalogoEntrada) ? $nombreCatalogoEntrada : "";
+$nombrePersonalizado = is_string($nombrePersonalizadoEntrada)
+    ? trim($nombrePersonalizadoEntrada)
+    : "";
 $categoriaId = is_string($categoriaEntrada) ? filter_var($categoriaEntrada, FILTER_VALIDATE_INT) : false;
-$longitudNombre = preg_match_all('/./us', $nombre, $coincidencias);
 $fechaObjeto = is_string($fecha) ? DateTimeImmutable::createFromFormat("!Y-m-d", $fecha) : false;
 $fechaValida = is_string($fecha)
     && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha) === 1
     && $fechaObjeto !== false
     && $fechaObjeto->format("Y-m-d") === $fecha;
 
-if ($nombre === "" || $longitudNombre === false || $longitudNombre > 100
+if (!is_string($nombreCatalogoEntrada) || !is_string($nombrePersonalizadoEntrada)
     || $categoriaId === false || $categoriaId < 1
     || !$fechaValida
     || !is_string($mostrarEnPrioritariosEntrada)
@@ -94,6 +97,25 @@ if ($tieneSubgastos) {
 }
 
 require_once __DIR__ . "/conexion.php";
+require_once __DIR__ . "/funciones_catalogo_movimientos.php";
+try {
+    $nombre = resolverNombreMovimiento(
+        $conexion,
+        "gasto",
+        $nombreCatalogo,
+        $nombrePersonalizado
+    );
+} catch (InvalidArgumentException $error) {
+    $conexion->close();
+    header("Location: formulario_gasto.php?error=datos");
+    exit;
+} catch (RuntimeException $error) {
+    $conexion->close();
+    error_log("No fue posible validar el nombre del gasto: " . $error->getMessage());
+    http_response_code(500);
+    exit("No fue posible guardar el gasto.");
+}
+
 $stmtCategoria = $conexion->prepare(
     "SELECT idCategoria
      FROM categorias
