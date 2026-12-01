@@ -14,7 +14,7 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bienvenido</title>
-    <link rel="stylesheet" href="Estilos/pag.principal.css">
+    <link rel="stylesheet" href="Estilos/pag.principal.css?v=2">
 </head>
 <body>
     <header>
@@ -23,13 +23,13 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario");
         <h1>Bienvenido</h1>
         <div class="user-icon">
             <p>Bienvenido, <?= $usuarioNombre ?></p>
-            <a href="perfil.html">
+            <a href="perfil.php">
                 <img src="Estilos/img/user-icon.png" alt="User Icon">
             </a>
         </div>
         <div class="sub-menu">
             <ul>
-                <li><a href="perfil.html">Perfil</a></li>
+                <li><a href="perfil.php">Perfil</a></li>
                 <li><a href="php/logout.php">Cerrar Sesión</a></li>
             </ul>
         </div>
@@ -38,12 +38,12 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario");
     <main>
         <div class="menu">
             <ul>
-                <li><a href="php/ingresos.php">Ingresos</a></li>
+                <li><a href="ingresos.html">Ingresos</a></li>
                 <li><a href="gastos.html">Gastos</a></li>
-                <li><a href="ahorros.html">Ahorros</a></li>
-                <li><a href="metas.html">Metas</a></li>
-                <li><a href="presupuesto.html">Presupuesto</a></li>
-                <li><a href="#">Reportes</a></li>
+                <li><a href="ahorros.php">Ahorros</a></li>
+                <li><a href="metas.php">Metas</a></li>
+                <li><a href="presupuesto.php">Presupuesto</a></li>
+                <li><a href="reportes/finanzas.php">Reportes</a></li>
                 <li>
                     <label for="total-restante"> Total restante:</label>
                     <input type="text" id="total-restante" name="total-restante" value="$0.00" readonly>
@@ -54,7 +54,7 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario");
             <img src="Estilos/img/logo_completo.png" alt="logo finnova">
             <h2>Bienvenido <?= $usuarioNombre ?></h2>
             <p>¿Por donde quieres empezar hoy?</p>
-            <a href="php/ingresos.php">Registra tus ingresos</a>
+            <a href="ingresos.html">Registra tus ingresos</a>
             <a href="gastos.html">Registra tus gastos</a>
         </section>
     </main>
