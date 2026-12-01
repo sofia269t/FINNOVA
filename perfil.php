@@ -175,7 +175,6 @@ $usuarioTelefono = htmlspecialchars($usuario["usuTelefono"], ENT_QUOTES, "UTF-8"
                     <li><a href="menu_administrador.php#usuarios">Usuarios</a></li>
                     <li><a href="menu_administrador.php#reportes">Reportes y métricas</a></li>
                     <li><a href="admin_catalogos.php">Catálogos</a></li>
-                    <li><a href="menu_administrador.php#seguridad">Seguridad y respaldos</a></li>
                     <li><a href="perfil.php">Mi perfil</a></li>
                     <li><a href="php/logout.php">Cerrar sesión</a></li>
                 <?php else: ?>

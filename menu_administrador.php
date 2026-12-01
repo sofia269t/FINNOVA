@@ -49,7 +49,6 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador"
                 <li><a href="admin_usuarios.php">Usuarios</a></li>
                 <li><a href="reportes/usuarios.php">Reportes y métricas</a></li>
                 <li><a href="admin_catalogos.php">Catálogos</a></li>
-                <li><a href="#seguridad">Seguridad y respaldos</a></li>
                 <li><a href="perfil.php">Mi perfil</a></li>
                 <li><a href="php/logout.php">Cerrar sesión</a></li>
             </ul>
@@ -75,10 +74,6 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador"
                     <h3>Catálogos</h3>
                     <p>Administrar los nombres predeterminados que los usuarios pueden elegir para ingresos y gastos.</p>
                     <a class="enlace-admin" href="admin_catalogos.php">Administrar catálogos</a>
-                </article>
-                <article class="opcion-admin" id="seguridad">
-                    <h3>Seguridad y respaldos</h3>
-                    <p>Supervisar la seguridad, revisar actividad e incidencias, y hacer o restaurar copias de seguridad.</p>
                 </article>
             </div>
         </section>
