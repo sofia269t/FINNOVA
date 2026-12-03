@@ -1,0 +1,426 @@
+
+/* =========================================
+   CONFIGURACIÓN GENERAL
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f6fc;
+    color: #26364d;
+}
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+header {
+    min-height: 85px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    padding: 10px 30px;
+    gap: 15px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    width: 65px;
+}
+
+.logo-nombre {
+    width: 150px;
+}
+
+header h1 {
+    color: #173b70;
+    font-size: 28px;
+    margin-left: 15px;
+}
+
+.user-icon {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.user-icon p {
+    font-size: 14px;
+    color: #26364d;
+}
+
+.user-icon img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.sub-menu {
+    display: none;
+}
+
+/* =========================================
+   CONTENIDO PRINCIPAL
+========================================= */
+
+main.reporte-usuarios {
+    width: calc(100% - 245px);
+    max-width: none;
+    margin: 0 0 0 245px;
+    padding: 40px;
+    min-height: calc(100vh - 85px);
+}
+
+.reporte-usuarios h2 {
+    color: #173b70;
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.reporte-usuarios > p {
+    color: #64748b;
+    font-size: 15px;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   TARJETAS DE MÉTRICAS
+========================================= */
+
+.metricas-usuarios {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 30px;
+}
+
+.metrica-usuario {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    border-left: 5px solid #287bc1;
+    transition: transform 0.2s ease;
+}
+
+.metrica-usuario:hover {
+    transform: translateY(-4px);
+}
+
+.metrica-usuario h3 {
+    color: #64748b;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.metrica-usuario p {
+    color: #173b70;
+    font-size: 34px;
+    font-weight: bold;
+}
+
+.metrica-usuario span {
+    display: block;
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.metrica-activos {
+    border-left-color: #15803d;
+}
+
+.metrica-desactivados {
+    border-left-color: #b42318;
+}
+
+/* =========================================
+   CONTENEDOR DE GRÁFICAS
+========================================= */
+
+.graficas-usuarios {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+.grafica-usuario {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    min-width: 0;
+}
+
+.grafica-usuario h3 {
+    color: #173b70;
+    font-size: 19px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+/* =========================================
+   GRÁFICA CIRCULAR
+========================================= */
+
+.grafica-donut {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 10px auto 25px;
+}
+
+.grafica-donut svg {
+    width: 190px;
+    height: 190px;
+    max-width: 100%;
+    overflow: visible;
+}
+
+.donut-fondo {
+    stroke: #e8edf3;
+}
+
+.donut-activos {
+    stroke: #15803d;
+    stroke-linecap: round;
+}
+
+.donut-desactivados {
+    stroke: #b42318;
+    stroke-linecap: round;
+}
+
+.donut-total {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-total strong {
+    color: #173b70;
+    font-size: 29px;
+}
+
+.donut-total span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* =========================================
+   LEYENDA DE LA GRÁFICA
+========================================= */
+
+.leyenda-usuarios {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    align-items: center;
+}
+
+.leyenda-usuarios li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.leyenda-color {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.color-activos {
+    background: #15803d;
+}
+
+.color-desactivados {
+    background: #b42318;
+}
+
+/* =========================================
+   GRÁFICA DE BARRAS
+========================================= */
+
+.barras-usuarios {
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+    margin-top: 35px;
+}
+
+.barra-usuario {
+    width: 100%;
+}
+
+.barra-etiqueta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #475569;
+    font-size: 15px;
+}
+
+.barra-etiqueta strong {
+    color: #173b70;
+}
+
+.barra-fondo {
+    width: 100%;
+    height: 18px;
+    background: #e8edf3;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.barra-fondo span {
+    display: block;
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.barra-activos {
+    background: #15803d;
+}
+
+.barra-desactivados {
+    background: #b42318;
+}
+
+/* =========================================
+   MENSAJE SIN USUARIOS
+========================================= */
+
+.sin-usuarios {
+    margin-top: 25px;
+    padding: 15px;
+    text-align: center;
+    background: #f2f6fc;
+    color: #64748b;
+    border-radius: 8px;
+}
+
+/* =========================================
+   BOTONES
+========================================= */
+
+.enlace-admin {
+    display: inline-block;
+    background: #1769aa;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 13px 22px;
+    border-radius: 7px;
+    margin: 8px 10px 8px 0;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.enlace-admin:hover {
+    background: #104b80;
+    transform: translateY(-2px);
+}
+
+.enlace-secundario {
+    background: #64748b;
+}
+
+.enlace-secundario:hover {
+    background: #475569;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+    main.reporte-usuarios {
+        width: calc(100% - 200px);
+        margin-left: 200px;
+        padding: 30px;
+    }
+
+    .metricas-usuarios {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .graficas-usuarios {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    header {
+        flex-wrap: wrap;
+        padding: 12px 15px;
+    }
+
+    .logo {
+        width: 48px;
+    }
+
+    .logo-nombre {
+        width: 115px;
+    }
+
+    header h1 {
+        font-size: 21px;
+        margin-left: 0;
+    }
+
+    .user-icon {
+        margin-left: auto;
+    }
+
+    .user-icon p {
+        font-size: 12px;
+    }
+
+    main.reporte-usuarios {
+        width: 100%;
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .reporte-usuarios h2 {
+        font-size: 23px;
+    }
+
+    .metricas-usuarios {
+        grid-template-columns: 1fr;
+    }
+
+    .graficas-usuarios {
+        grid-template-columns: 1fr;
+    }
+
+    .grafica-usuario {
+        padding: 20px;
+    }
+
+    .enlace-admin {
+        display: block;
+        text-align: center;
+        margin: 10px 0;
+    }
+}
+
