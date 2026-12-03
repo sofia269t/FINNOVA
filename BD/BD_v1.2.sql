@@ -16,8 +16,43 @@ CREATE TABLE IF NOT EXISTS usuario(
     usuContraseña VARCHAR(100) NOT NULL,
     usuAdministrador INT NOT NULL DEFAULT 0,
     usuActivo TINYINT(1) NOT NULL DEFAULT 1,
+    usuFechaRegistro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    usuUltimaConexion DATETIME NULL DEFAULT NULL,
     PRIMARY KEY (idUsuario)
 );
+
+-- Compatibilidad con una tabla usuario existente que aún no tenga estos campos.
+SET @columna_fecha_registro_existe := (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'usuario'
+      AND COLUMN_NAME = 'usuFechaRegistro'
+);
+SET @sql_fecha_registro := IF(
+    @columna_fecha_registro_existe = 0,
+    'ALTER TABLE usuario ADD COLUMN usuFechaRegistro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    'SELECT 1'
+);
+PREPARE sentencia_fecha_registro FROM @sql_fecha_registro;
+EXECUTE sentencia_fecha_registro;
+DEALLOCATE PREPARE sentencia_fecha_registro;
+
+SET @columna_ultima_conexion_existe := (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'usuario'
+      AND COLUMN_NAME = 'usuUltimaConexion'
+);
+SET @sql_ultima_conexion := IF(
+    @columna_ultima_conexion_existe = 0,
+    'ALTER TABLE usuario ADD COLUMN usuUltimaConexion DATETIME NULL DEFAULT NULL',
+    'SELECT 1'
+);
+PREPARE sentencia_ultima_conexion FROM @sql_ultima_conexion;
+EXECUTE sentencia_ultima_conexion;
+DEALLOCATE PREPARE sentencia_ultima_conexion;
 
 CREATE TABLE IF NOT EXISTS administrador(
     idAdministrador INT NOT NULL AUTO_INCREMENT,
@@ -176,6 +211,13 @@ VALUES
 ('Valentina', 'Castro', '3078901234', 'valentina@gmail.com', '123456', 0),
 ('Andres', 'Ramirez', '3089012345', 'andres@gmail.com', '123456', 0),
 ('Camila', 'Vargas', '3090123456', 'camila@gmail.com', '123456', 0);
+
+-- Cuenta de ejemplo para mostrar la recomendación de inactividad en el panel.
+UPDATE usuario
+SET usuFechaRegistro = DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 2 YEAR),
+    usuUltimaConexion = DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 13 MONTH)
+WHERE idUsuario = 1
+  AND usuCorreo = 'johan@gmail.com';
 
 INSERT INTO administrador(adminNombre, adminCorreo, adminContraseña, usuAdministrador)
 VALUES

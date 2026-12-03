@@ -153,6 +153,24 @@ main.admin-usuarios {
     font: inherit;
 }
 
+.filtros-usuarios .rango-filtros {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.rango-filtros legend {
+    padding: 0 6px;
+    color: #26364d;
+    font-size: 14px;
+    font-weight: bold;
+}
+
 .acciones-filtros {
     display: flex;
     flex-wrap: wrap;
@@ -178,6 +196,12 @@ main.admin-usuarios {
     background: #104b80;
 }
 
+@media (max-width: 650px) {
+    .filtros-usuarios .rango-filtros {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* TABLA DE USUARIOS */
 .tabla-usuarios-contenedor {
     width: 100%;
@@ -189,7 +213,7 @@ main.admin-usuarios {
 
 .tabla-usuarios {
     width: 100%;
-    min-width: 850px;
+    min-width: 1150px;
     border-collapse: collapse;
 }
 
@@ -220,9 +244,19 @@ main.admin-usuarios {
     border-bottom: none;
 }
 
-.tabla-usuarios td[colspan="6"] {
+.tabla-usuarios td[colspan="9"] {
     text-align: center;
     padding: 25px;
+}
+
+.tabla-usuarios td .recomendacion-inactividad {
+    display: inline-block;
+    padding: 6px 8px;
+    border-radius: 5px;
+    color: #842029;
+    background: #f8d7da;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
 /* FORMULARIOS DE ACCIONES */

@@ -54,6 +54,24 @@ if (isset($_SESSION["usuario_id"]) && !in_array($paginaActual, $paginasSinContro
         header("Location: " . $raizAplicacion . "/php/cuenta_desactivada.php");
         exit;
     }
+
+    $actualizarActividad = $conexion->prepare(
+        "UPDATE usuario SET usuUltimaConexion = CURRENT_TIMESTAMP WHERE idUsuario = ?"
+    );
+    if (!$actualizarActividad) {
+        error_log("No se pudo preparar la actualización de última conexión: " . $conexion->error);
+        http_response_code(500);
+        exit("No fue posible actualizar la última conexión de tu cuenta.");
+    }
+
+    $actualizarActividad->bind_param("i", $usuarioId);
+    if (!$actualizarActividad->execute()) {
+        error_log("No se pudo actualizar la última conexión: " . $actualizarActividad->error);
+        $actualizarActividad->close();
+        http_response_code(500);
+        exit("No fue posible actualizar la última conexión de tu cuenta.");
+    }
+    $actualizarActividad->close();
 }
 
 $paginasConTotalPresupuesto = [
