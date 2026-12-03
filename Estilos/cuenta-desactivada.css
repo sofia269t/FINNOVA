@@ -39,19 +39,10 @@ body {
     line-height: 1.5;
 }
 
-.aviso-cuenta button {
-    margin: 12px 0;
-    padding: 11px 18px;
-    border: 0;
-    border-radius: 6px;
-    color: #fff;
-    background: #0b3d91;
-    font: inherit;
-    cursor: pointer;
-}
-
-.aviso-cuenta button:hover {
-    background: #082d6b;
+.aviso-cuenta .correo-contacto {
+    display: inline;
+    margin: 0;
+    font-weight: 700;
 }
 
 .aviso-cuenta a {

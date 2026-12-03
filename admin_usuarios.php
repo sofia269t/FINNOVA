@@ -271,7 +271,7 @@ unset($_SESSION["mensaje_admin_usuarios"]);
 
     <main class="admin-usuarios">
         <h2>Cuentas registradas</h2>
-        <p>Al desactivar una cuenta se conserva toda su información. Su titular podrá reactivarla desde su aviso de cuenta desactivada.</p>
+        <p>Al desactivar una cuenta se conserva toda su información. Para solicitar su reactivación, su titular debe escribir a finnova@gmail.com.</p>
 
         <?php if ($mensaje !== ""): ?>
             <p class="mensaje-admin" role="status"><?= htmlspecialchars($mensaje, ENT_QUOTES, "UTF-8") ?></p>
