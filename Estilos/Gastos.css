@@ -353,6 +353,11 @@
     gap: 12px;
 }
 
+.contenido {
+    width: min(calc(100% - 245px), 1100px);
+    margin-left: max(245px, calc(50% - 427.5px));
+}
+
 .subgastos-details .campo-formulario {
     margin-bottom: 8px;
 }
@@ -649,6 +654,11 @@
 }
 
 @media (max-width: 700px) {
+    .contenido {
+        width: 100%;
+        margin: 0;
+    }
+
     .barra-acciones {
         align-items: flex-start;
         flex-direction: column;
