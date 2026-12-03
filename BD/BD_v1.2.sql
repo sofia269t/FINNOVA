@@ -685,9 +685,9 @@ CREATE TRIGGER validar_ahorro_insert
 BEFORE INSERT ON ahorro
 FOR EACH ROW
 BEGIN
-    IF NEW.ahorMonto <= 0 THEN
+    IF NEW.ahorMonto = 0 THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'El monto del ahorro debe ser mayor que cero';
+        SET MESSAGE_TEXT = 'El monto del movimiento no puede ser cero';
     END IF;
 END$$
 
@@ -695,9 +695,9 @@ CREATE TRIGGER validar_ahorro_update
 BEFORE UPDATE ON ahorro
 FOR EACH ROW
 BEGIN
-    IF NEW.ahorMonto <= 0 THEN
+    IF NEW.ahorMonto = 0 THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'El monto del ahorro debe ser mayor que cero';
+        SET MESSAGE_TEXT = 'El monto del movimiento no puede ser cero';
     END IF;
 END$$
 

@@ -68,30 +68,32 @@ try {
 $conexion->close();
 
 $tiposPorRegistro = [
-    "ingresos" => "Ingreso",
-    "gastos" => "Gasto",
-    "ahorros" => "Ahorro",
-    "aportes" => "Aporte a meta",
-    "metas" => "Aporte a meta"
+    "ingresos" => ["Ingreso"],
+    "gastos" => ["Gasto"],
+    "ahorros" => ["Ahorro", "Retiro"],
+    "aportes" => ["Aporte a meta"],
+    "metas" => ["Aporte a meta"]
 ];
 $registros = $tipo === "todos"
     ? $registrosTodos
     : ($tipoTieneFiltroMeta
         ? $registrosConFiltroMeta
         : array_values(array_filter($registrosTodos, static function (array $fila) use ($tipo, $tiposPorRegistro): bool {
-            return $fila["tipo"] === $tiposPorRegistro[$tipo];
+            return in_array($fila["tipo"], $tiposPorRegistro[$tipo], true);
         })));
 
 $totales = [
     "Ingreso" => 0.0,
     "Gasto" => 0.0,
     "Ahorro" => 0.0,
+    "Retiro" => 0.0,
     "Aporte a meta" => 0.0
 ];
 foreach ($registrosTodos as $fila) {
     $totales[$fila["tipo"]] += (float) $fila["monto"];
 }
-$saldoPeriodo = $totales["Ingreso"] - $totales["Gasto"] - $totales["Ahorro"] - $totales["Aporte a meta"];
+$saldoPeriodo = $totales["Ingreso"] - $totales["Gasto"] - $totales["Ahorro"]
+    + $totales["Retiro"] - $totales["Aporte a meta"];
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario", ENT_QUOTES, "UTF-8");
 $desde = $rango["desde"] ?? "";
 $hasta = $rango["hasta"] ?? "";
@@ -119,6 +121,7 @@ $etiquetasGrafico = [
     "Ingreso" => "Ingresos",
     "Gasto" => "Gastos",
     "Ahorro" => "Ahorros generales",
+    "Retiro" => "Retiros de ahorros",
     "Aporte a meta" => "Aportes a metas"
 ];
 $meses = [
@@ -170,7 +173,9 @@ if ($tipo === "todos") {
     ];
 } else {
     $graficos[] = [
-        "titulo" => $tipos[$tipo] . " por mes",
+        "titulo" => $tipo === "ahorros"
+            ? "Movimientos de ahorro por mes"
+            : $tipos[$tipo] . " por mes",
         "datos" => $agruparPorMes($registros)
     ];
 }
@@ -181,7 +186,7 @@ if ($tipo === "todos") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reportes - FINNOVA</title>
-    <link rel="stylesheet" href="../Estilos/finanzas.css?v=3">
+    <link rel="stylesheet" href="../Estilos/finanzas.css?v=4">
 </head>
 <body>
 <header>
@@ -272,6 +277,7 @@ if ($tipo === "todos") {
             <article><span>Ingresos</span><strong><?= htmlspecialchars($dinero($totales["Ingreso"]), ENT_QUOTES, "UTF-8") ?></strong></article>
             <article><span>Gastos</span><strong><?= htmlspecialchars($dinero($totales["Gasto"]), ENT_QUOTES, "UTF-8") ?></strong></article>
             <article><span>Ahorros generales</span><strong><?= htmlspecialchars($dinero($totales["Ahorro"]), ENT_QUOTES, "UTF-8") ?></strong></article>
+            <article><span>Retiros de ahorros</span><strong><?= htmlspecialchars($dinero($totales["Retiro"]), ENT_QUOTES, "UTF-8") ?></strong></article>
             <article><span>Aportes a metas</span><strong><?= htmlspecialchars($dinero($totales["Aporte a meta"]), ENT_QUOTES, "UTF-8") ?></strong></article>
             <article><span>Saldo del periodo</span><strong><?= htmlspecialchars($dinero($saldoPeriodo), ENT_QUOTES, "UTF-8") ?></strong></article>
         </section>

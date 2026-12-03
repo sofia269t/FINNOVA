@@ -156,8 +156,10 @@ function obtenerRegistrosReporte(
                      WHERE g.gasUsuario = ?
                        AND (? IS NULL OR g.gasFecha >= ?)
                        AND (? IS NULL OR g.gasFecha < DATE_ADD(?, INTERVAL 1 DAY))",
-        "ahorros" => "SELECT a.ahorFecha AS fecha, 'Ahorro' AS tipo, 'Ahorro registrado' AS detalle,
-                             a.ahorMonto AS monto, '' AS estado
+        "ahorros" => "SELECT a.ahorFecha AS fecha,
+                             CASE WHEN a.ahorMonto < 0 THEN 'Retiro' ELSE 'Ahorro' END AS tipo,
+                             CASE WHEN a.ahorMonto < 0 THEN 'Retiro de ahorros' ELSE 'Ahorro registrado' END AS detalle,
+                             ABS(a.ahorMonto) AS monto, '' AS estado
                       FROM ahorro a
                       WHERE a.ahorUsuario = ?
                         AND (? IS NULL OR a.ahorFecha >= ?)

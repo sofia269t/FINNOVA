@@ -271,6 +271,32 @@ button:hover,
     background: var(--principal-oscuro);
 }
 
+.boton-retirar {
+    border-color: #dc5656;
+    background: #dc5656;
+}
+
+.formulario .boton-retirar:hover {
+    background: #b83d3d;
+}
+
+.mensaje-estado {
+    margin: 0 0 16px;
+    padding: 12px 15px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.mensaje-exito {
+    color: #155d45;
+    background: #e8f7ef;
+}
+
+.mensaje-error {
+    color: #8c2525;
+    background: #fff0f0;
+}
+
 .boton-secundario {
     border-color: var(--borde);
     color: var(--texto);
@@ -431,7 +457,8 @@ footer {
     }
 
     .formulario button,
-    .formulario .boton-secundario {
+    .formulario .boton-secundario,
+    .formulario .boton-retirar {
         width: 100%;
         text-align: center;
     }
