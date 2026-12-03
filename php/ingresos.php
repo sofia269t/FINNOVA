@@ -97,7 +97,7 @@ $tokenCSRF = $_SESSION["csrf_token"];
             </nav>
             <div class="total">
                 <label for="total-restante">Total restante:</label>
-                <input type="text" id="total-restante" value="$0.00" readonly>
+                <input type="text" id="total-restante" value="<?= htmlspecialchars($totalRestanteMenuTexto, ENT_QUOTES, "UTF-8") ?>" readonly>
             </div>
         </aside>
 

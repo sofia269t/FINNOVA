@@ -73,3 +73,42 @@ if (isset($_SESSION["usuario_id"]) && !in_array($paginaActual, $paginasSinContro
     }
     $actualizarActividad->close();
 }
+
+$paginasConTotalPresupuesto = [
+    "ahorros.php",
+    "crear_meta.php",
+    "formulario_ing.php",
+    "formulario_meta.php",
+    "metas.php",
+    "pag.principal.php",
+    "perfil.php",
+    "finanzas.php",
+    "consultar_ingreso.php",
+    "detalle_meta.php",
+    "consultar_gastos.php",
+    "editar_meta.php",
+    "editar_ingreso.php",
+    "gastos.php",
+    "ingresos.php",
+    "formulario_ingreso.php"
+];
+$usuarioIdMenu = isset($_SESSION["usuario_id"])
+    ? filter_var($_SESSION["usuario_id"], FILTER_VALIDATE_INT)
+    : false;
+$rutaPaginaActual = str_replace("\\", "/", $_SERVER["SCRIPT_NAME"] ?? "");
+$esControladorMeta = preg_match('~/php/(?:crear_meta|formulario_meta)\.php$~', $rutaPaginaActual) === 1;
+if (
+    $usuarioIdMenu !== false
+    && $usuarioIdMenu > 0
+    && in_array($paginaActual, $paginasConTotalPresupuesto, true)
+    && !$esControladorMeta
+) {
+    require_once __DIR__ . "/funciones_presupuesto.php";
+    try {
+        $resumenPresupuestoMenu = obtenerResumenPresupuestoMensual($conexion, $usuarioIdMenu);
+    } catch (RuntimeException $error) {
+        http_response_code(500);
+        exit("No fue posible cargar el total restante del presupuesto.");
+    }
+    $totalRestanteMenuTexto = "$" . number_format((float) $resumenPresupuestoMenu["total_restante"], 2, ",", ".");
+}

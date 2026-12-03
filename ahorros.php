@@ -10,6 +10,11 @@ if (!isset($_SESSION["usuario_id"])) {
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario");
 $usuarioId = (int) $_SESSION["usuario_id"];
 
+if (!isset($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+$tokenCSRF = htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8");
+
 // 1. Movimientos del historial
 $sql = "SELECT
             a.idAhorro,
@@ -51,7 +56,7 @@ unset($_SESSION["mensaje_ahorro"]);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ahorros</title>
-    <link rel="stylesheet" href="Estilos/ahorros.css?v=2">
+    <link rel="stylesheet" href="Estilos/ahorros.css?v=3">
 </head>
 <body>
     <header class="encabezado">
@@ -91,7 +96,7 @@ unset($_SESSION["mensaje_ahorro"]);
 
             <div class="total">
                 <label for="total-restante">Total restante:</label>
-                <input type="text" id="total-restante" value="$0.00" readonly>
+                <input type="text" id="total-restante" value="<?= htmlspecialchars($totalRestanteMenuTexto, ENT_QUOTES, "UTF-8") ?>" readonly>
             </div>
         </aside>
 
@@ -110,17 +115,20 @@ unset($_SESSION["mensaje_ahorro"]);
             </div>
 
             <?php if ($mensajeAhorro !== ""): ?>
-                <p class="mensaje-estado"><?= htmlspecialchars($mensajeAhorro) ?></p>
+                <p class="mensaje-estado <?= strpos($mensajeAhorro, "Error:") === 0 ? "mensaje-error" : "mensaje-exito" ?>"
+                   role="status"><?= htmlspecialchars($mensajeAhorro, ENT_QUOTES, "UTF-8") ?></p>
             <?php endif; ?>
 
             <form class="formulario" action="php/formulario_ahorro.php" method="POST">
+                <input type="hidden" name="csrf_token" value="<?= $tokenCSRF ?>">
                 <div class="campo">
-                    <label for="cantidad">Valor del ahorro</label>
+                    <label for="cantidad">Valor del movimiento</label>
                     <input type="number" id="cantidad" name="cantidad"
-                           min="0.01" step="0.01" placeholder="0.00" required>
+                           min="1" max="2147483647" step="1" placeholder="0" required>
                 </div>
                 <button type="submit">Ahorrar</button>
-                <a class="boton-secundario" href="#">Retirar</a>
+                <button class="boton-retirar" type="submit"
+                        formaction="php/retirar_ahorro.php">Retirar</button>
             </form>
 
             <section class="historial" aria-labelledby="titulo-historial">

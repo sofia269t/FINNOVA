@@ -216,10 +216,14 @@ main > p {
 }
 
 .resumen article:nth-child(4) {
-    border-left-color: #8b65c2;
+    border-left-color: #d18b24;
 }
 
 .resumen article:nth-child(5) {
+    border-left-color: #8b65c2;
+}
+
+.resumen article:nth-child(6) {
     border-left-color: #173b70;
 }
 

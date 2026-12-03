@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/php/sesion.php";
 require_once __DIR__ . "/php/conexion.php";
+require_once __DIR__ . "/php/funciones_presupuesto.php";
 
 if (!isset($_SESSION["usuario_id"]) || !filter_var($_SESSION["usuario_id"], FILTER_VALIDATE_INT)) {
     header("Location: login.php");
@@ -8,54 +9,12 @@ if (!isset($_SESSION["usuario_id"]) || !filter_var($_SESSION["usuario_id"], FILT
 }
 
 $usuarioId = (int) $_SESSION["usuario_id"];
-$fechaMes = new DateTimeImmutable("first day of this month");
-$inicioMes = $fechaMes->format("Y-m-d");
-$inicioMesSiguiente = $fechaMes->modify("first day of next month")->format("Y-m-d");
-$nombresMeses = [
-    1 => "enero", 2 => "febrero", 3 => "marzo", 4 => "abril",
-    5 => "mayo", 6 => "junio", 7 => "julio", 8 => "agosto",
-    9 => "septiembre", 10 => "octubre", 11 => "noviembre", 12 => "diciembre"
-];
-$mesActual = $nombresMeses[(int) $fechaMes->format("n")] . " " . $fechaMes->format("Y");
-$sql = "SELECT
-            COALESCE((SELECT SUM(i.ingMonto) FROM ingreso i
-                      WHERE i.ingUsuario = ? AND i.ingFecha >= ? AND i.ingFecha < ?), 0) AS total_ingresos,
-            COALESCE((SELECT SUM(g.gasMonto) FROM gastos g
-                      WHERE g.gasUsuario = ? AND g.gasFecha >= ? AND g.gasFecha < ?), 0) AS total_gastos,
-            COALESCE((SELECT SUM(g.gasMonto)
-                      FROM gastos g
-                      INNER JOIN categorias c
-                        ON c.idCategoria = g.gasCategoriaId
-                       AND c.catModulo = 'gastos'
-                      WHERE g.gasUsuario = ? AND g.gasFecha >= ? AND g.gasFecha < ?
-                        AND c.catPrioritaria = 1), 0) AS gastos_prioritarios,
-            COALESCE((SELECT SUM(a.ahorMonto) FROM ahorro a
-                      WHERE a.ahorUsuario = ? AND a.ahorFecha >= ? AND a.ahorFecha < ?), 0) AS ahorros_registrados,
-            COALESCE((SELECT SUM(ap.apmMonto)
-                      FROM aporte_meta ap
-                      INNER JOIN meta m ON m.idMeta = ap.apmMeta
-                      WHERE m.metUsuario = ? AND ap.apmFecha >= ? AND ap.apmFecha < ?), 0) AS aportes_metas";
-$stmt = $conexion->prepare($sql);
-if (!$stmt) {
-    error_log("No fue posible preparar el resumen de presupuesto: " . $conexion->error);
+try {
+    $resumen = obtenerResumenPresupuestoMensual($conexion, $usuarioId);
+} catch (RuntimeException $error) {
     http_response_code(500);
     exit("No fue posible cargar el presupuesto.");
 }
-$stmt->bind_param(
-    "issississississ",
-    $usuarioId, $inicioMes, $inicioMesSiguiente,
-    $usuarioId, $inicioMes, $inicioMesSiguiente,
-    $usuarioId, $inicioMes, $inicioMesSiguiente,
-    $usuarioId, $inicioMes, $inicioMesSiguiente,
-    $usuarioId, $inicioMes, $inicioMesSiguiente
-);
-if (!$stmt->execute()) {
-    error_log("No fue posible consultar el resumen de presupuesto: " . $stmt->error);
-    http_response_code(500);
-    exit("No fue posible cargar el presupuesto.");
-}
-$resumen = $stmt->get_result()->fetch_assoc();
-$stmt->close();
 $conexion->close();
 
 $totalIngresos = (float) $resumen["total_ingresos"];
@@ -64,7 +23,8 @@ $gastosPrioritarios = (float) $resumen["gastos_prioritarios"];
 $gastosVarios = max(0, $totalGastos - $gastosPrioritarios);
 $totalAhorros = (float) $resumen["ahorros_registrados"];
 $totalMetas = (float) $resumen["aportes_metas"];
-$totalRestante = $totalIngresos - $totalGastos - $totalAhorros - $totalMetas;
+$totalRestante = (float) $resumen["total_restante"];
+$mesActual = $resumen["mes_actual"];
 $porcentajeUso = $totalIngresos > 0 ? min(100, ($totalGastos / $totalIngresos) * 100) : 0;
 $porcentajeUsoTexto = number_format($porcentajeUso, 1, ",", ".");
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario", ENT_QUOTES, "UTF-8");
