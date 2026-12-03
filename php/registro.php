@@ -46,12 +46,12 @@ $stmtExiste->close();
 
 /* =========================================================
    CÓDIGO ORIGINAL CON CIFRADO (COMENTADO)
-   =========================================================
+   =========================================================*/
    $hash = password_hash($contraseña, PASSWORD_DEFAULT);
    $sql = "INSERT INTO usuario (usuNombre, usuApellido, usuTelefono, usuCorreo, usuContraseña) VALUES (?, ?, ?, ?, ?)";
    $stmt = $conexion->prepare($sql);
    $stmt->bind_param("sssss", $nombres, $apellidos, $telefono, $correo, $hash);
-   ========================================================= */
+
 
 // Registro SIN cifrado (guarda la contraseña tal cual la escribe el usuario)
 $sql = "INSERT INTO usuario (usuNombre, usuApellido, usuTelefono, usuCorreo, usuContraseña) VALUES (?, ?, ?, ?, ?)";

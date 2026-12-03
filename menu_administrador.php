@@ -20,7 +20,7 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador"
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de administrador | FINNOVA</title>
     <link rel="stylesheet" href="Estilos/pag.principal.css?v=2">
-    <link rel="stylesheet" href="Estilos/admin.css">
+    <link rel="stylesheet" href="Estilos/menu_administrador.css?v=2">
 </head>
 <body>
     <header>
@@ -44,11 +44,11 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador"
     <main>
         <nav class="menu" aria-label="Menú de administrador">
             <ul>
-                <li><a href="menu_administrador.php">Panel principal</a></li>
+                <li><a href="menu_administrador.php" class="activo" aria-current="page">Panel principal</a></li>
                 <!-- El acceso abre la lista donde se activan o desactivan las cuentas. -->
                 <li><a href="admin_usuarios.php">Usuarios</a></li>
                 <li><a href="reportes/usuarios.php">Reportes y métricas</a></li>
-                <li><a href="admin_catalogos.php">Categorias</a></li>
+                <li><a href="admin_catalogos.php">Categorías</a></li>
                 <li><a href="perfil.php">Mi perfil</a></li>
                 <li><a href="php/logout.php">Cerrar sesión</a></li>
             </ul>
@@ -71,7 +71,7 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador"
                     <a class="enlace-admin" href="reportes/usuarios.php">Ver reportes y métricas</a>
                 </article>
                 <article class="opcion-admin" id="catalogos">
-                    <h3>Categorias</h3>
+                    <h3>Categorías</h3>
                     <p>Administrar los nombres predeterminados que los usuarios pueden elegir para ingresos y gastos.</p>
                     <a class="enlace-admin" href="admin_catalogos.php">Administrar catálogos</a>
                 </article>
