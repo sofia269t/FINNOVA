@@ -140,7 +140,7 @@ $tokenCSRF = htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8");
 
         <section class="contenido" aria-label="Resumen de gastos">
             <div class="barra-acciones">
-                <h2 class="organizar"><span aria-hidden="true">↕</span> Organizar</h2>
+
                 <a class="btn-agregar" href="formulario_gasto.php">
                     <span aria-hidden="true">+</span> Agregar gastos
                 </a>

@@ -130,6 +130,150 @@ main {
 	transform: translateY(-2px);
 }
 
+.informacion,
+.consejos,
+.gastos-hormiga {
+	width: min(1160px, calc(100% - 40px));
+	margin: 0 auto;
+}
+
+.informacion {
+	padding: 64px 0 28px;
+}
+
+.encabezado-seccion {
+	max-width: 760px;
+	margin: 0 auto 30px;
+	text-align: center;
+}
+
+.encabezado-seccion h2 {
+	margin-bottom: 12px;
+	color: var(--azul);
+	font-size: clamp(1.7rem, 3vw, 2.25rem);
+}
+
+.encabezado-seccion p {
+	color: #526773;
+	font-size: 1rem;
+	line-height: 1.65;
+}
+
+.tarjetas-informacion {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.tarjeta-informacion,
+.tarjeta-consejo {
+	padding: 24px;
+	border: 1px solid #dce9e7;
+	border-radius: 12px;
+	background: #ffffff;
+	box-shadow: 0 5px 18px rgba(18, 63, 99, 0.07);
+}
+
+.tarjeta-informacion h3,
+.tarjeta-consejo h3 {
+	margin-bottom: 10px;
+	color: var(--verde-oscuro);
+	font-size: 1.1rem;
+}
+
+.tarjeta-informacion p,
+.tarjeta-consejo p {
+	color: #526773;
+	line-height: 1.6;
+}
+
+.gastos-hormiga {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.8fr);
+	align-items: center;
+	gap: 32px;
+	margin-top: 20px;
+	margin-bottom: 44px;
+	padding: 36px clamp(24px, 5vw, 56px);
+	border: 1px solid #cdf0e5;
+	border-radius: 16px;
+	background: linear-gradient(135deg, #cdf0e5, #cdf0e5);
+}
+
+.etiqueta-hormiga,
+.etiqueta-ejemplo {
+	margin-bottom: 10px;
+	color: var(--verde-oscuro);
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.texto-gastos-hormiga h2 {
+	margin-bottom: 12px;
+	color: var(--azul);
+	font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+.texto-gastos-hormiga > p:not(.etiqueta-hormiga) {
+	color: #526773;
+	line-height: 1.7;
+}
+
+.ejemplos-hormiga {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 20px 0;
+}
+
+.ejemplos-hormiga span {
+	padding: 8px 12px;
+	border: 1px solid #dce9e7;
+	border-radius: 999px;
+	color: var(--verde-oscuro);
+	background: #ffffff;
+	font-size: 0.9rem;
+}
+
+.texto-gastos-hormiga .sugerencia-hormiga {
+	font-size: 0.95rem;
+}
+
+.ejemplo-hormiga {
+	padding: 24px;
+	border: 1px solid #e6ece8;
+	border-radius: 12px;
+	background: #ffffff;
+	box-shadow: 0 5px 18px rgba(18, 63, 99, 0.06);
+}
+
+.ejemplo-hormiga p:not(.etiqueta-ejemplo) {
+	color: #526773;
+	line-height: 1.6;
+}
+
+.ejemplo-hormiga strong {
+	display: block;
+	margin: 8px 0;
+	color: var(--verde-oscuro);
+	font-size: clamp(2rem, 4vw, 2.6rem);
+}
+
+.consejos {
+	margin-bottom: 20px;
+	padding: 42px clamp(20px, 4vw, 48px);
+	border-radius: 16px;
+	background: #edf5f2;
+}
+
+.tarjetas-consejos {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
 .Videos {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -175,6 +319,21 @@ footer p {
 	.presentacion {
 		min-height: 0;
 		padding-top: 52px;
+	}
+
+	.informacion {
+		padding-top: 44px;
+	}
+
+	.tarjetas-informacion,
+	.tarjetas-consejos {
+		grid-template-columns: 1fr;
+	}
+
+	.gastos-hormiga {
+		grid-template-columns: 1fr;
+		gap: 24px;
+		padding: 28px 22px;
 	}
 
 	.Videos {

@@ -75,8 +75,8 @@ body {
     right: 20px;
     z-index: 3;
     display: none;
-    min-width: 160px;
-    padding: 6px 0;
+    min-width: 190px;
+    padding: 8px 0;
     border: 1px solid var(--borde);
     border-radius: 8px;
     background: #fff;
@@ -85,12 +85,16 @@ body {
 
 .usuario:hover + .sub-menu,
 .sub-menu:hover,
-.usuario:focus-within + .sub-menu {
+.usuario:focus-within + .sub-menu,
+.sub-menu:focus-within {
     display: grid;
 }
 
 .sub-menu a {
-    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px 18px;
     color: var(--texto);
     text-decoration: none;
 }
