@@ -416,8 +416,9 @@
 }
 
 .formulario-gasto {
-    width: min(100%, 620px);
-    padding: 26px;
+    width: min(100%, 1000px);
+    margin: 0 auto;
+    padding: 32px;
     border: 1px solid var(--borde);
     border-radius: 12px;
     background: #fff;
@@ -459,6 +460,14 @@
     color: var(--texto);
     background: #fff;
     font: inherit;
+}
+
+.formulario-gasto .opcion-gasto input[type="checkbox"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    min-height: 16px;
+    margin: 0;
 }
 
 .error-formulario {
