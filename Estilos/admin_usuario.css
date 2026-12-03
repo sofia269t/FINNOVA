@@ -120,6 +120,64 @@ main.admin-usuarios {
     border-radius: 6px;
 }
 
+/* FILTROS DE USUARIOS */
+.filtros-usuarios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.filtros-usuarios label {
+    display: grid;
+    gap: 7px;
+    color: #26364d;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.filtros-usuarios input,
+.filtros-usuarios select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    color: #26364d;
+    background: white;
+    font: inherit;
+}
+
+.acciones-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.boton-filtro,
+.limpiar-filtros {
+    display: inline-block;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 5px;
+    color: white;
+    background: #1769aa;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.boton-filtro:hover,
+.limpiar-filtros:hover {
+    background: #104b80;
+}
+
 /* TABLA DE USUARIOS */
 .tabla-usuarios-contenedor {
     width: 100%;
