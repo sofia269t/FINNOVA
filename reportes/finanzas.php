@@ -508,7 +508,7 @@ if ($tipo === "todos") {
         </section>
 
         <div class="acciones">
-            <a href="exportar_finanzas.php?<?= htmlspecialchars($parametrosExportacion, ENT_QUOTES, "UTF-8") ?>">Descargar CSV: <?= htmlspecialchars($tipos[$tipo], ENT_QUOTES, "UTF-8") ?></a>
+            <a href="exportar_finanzas.php?<?= htmlspecialchars($parametrosExportacion, ENT_QUOTES, "UTF-8") ?>">Descargar Excel: <?= htmlspecialchars($tipos[$tipo], ENT_QUOTES, "UTF-8") ?></a>
         </div>
 
         <h2><?= htmlspecialchars($tipos[$tipo], ENT_QUOTES, "UTF-8") ?></h2>

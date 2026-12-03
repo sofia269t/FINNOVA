@@ -2,6 +2,7 @@
 require_once __DIR__ . "/../php/sesion.php";
 require_once __DIR__ . "/../php/conexion.php";
 require_once __DIR__ . "/funciones_reportes.php";
+require_once __DIR__ . "/funciones_excel.php";
 
 if (!isset($_SESSION["usuario_id"]) || !filter_var($_SESSION["usuario_id"], FILTER_VALIDATE_INT)) {
     header("Location: ../login.php");
@@ -37,20 +38,24 @@ try {
 }
 $conexion->close();
 
-$nombreArchivo = "reporte_finnova_" . $tipo . "_" . date("Ymd_His") . ".csv";
-header("Content-Type: text/csv; charset=UTF-8");
+try {
+    $archivoExcel = crearArchivoExcelFinanzas($tipo, $rango, $registros);
+} catch (RuntimeException $error) {
+    error_log("No fue posible generar el archivo Excel de finanzas: " . $error->getMessage());
+    http_response_code(500);
+    exit("No fue posible generar el reporte Excel.");
+}
+
+$nombreArchivo = "reporte_finnova_" . $tipo . "_" . date("Ymd_His") . ".xlsx";
+header("Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 header("Content-Disposition: attachment; filename=\"" . $nombreArchivo . "\"");
 header("X-Content-Type-Options: nosniff");
-echo "\xEF\xBB\xBF";
-$salida = fopen("php://output", "w");
-fputcsv($salida, ["Fecha", "Tipo", "Detalle", "Monto", "Estado"], ";");
-foreach ($registros as $fila) {
-    fputcsv($salida, [
-        $fila["fecha"],
-        protegerValorCsv((string) $fila["tipo"]),
-        protegerValorCsv((string) $fila["detalle"]),
-        $fila["monto"],
-        protegerValorCsv((string) $fila["estado"])
-    ], ";");
+try {
+    if (readfile($archivoExcel) === false) {
+        error_log("No fue posible enviar el archivo Excel de finanzas.");
+    }
+} finally {
+    if (is_file($archivoExcel) && !unlink($archivoExcel)) {
+        error_log("No fue posible borrar el archivo temporal del reporte Excel.");
+    }
 }
-fclose($salida);
