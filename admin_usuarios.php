@@ -244,6 +244,33 @@ if (!is_string($estadoFiltro) || !in_array($estadoFiltro, ["", "activo", "desact
     exit("El filtro de estado no es válido.");
 }
 
+$esFechaValida = static function (string $fecha): bool {
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $fecha, $partes) !== 1) {
+        return false;
+    }
+
+    return checkdate((int) $partes[2], (int) $partes[3], (int) $partes[1]);
+};
+$filtrosFecha = [];
+foreach (["registro_desde", "registro_hasta", "conexion_desde", "conexion_hasta"] as $campoFecha) {
+    $fechaFiltro = $_GET[$campoFecha] ?? "";
+    if (!is_string($fechaFiltro) || ($fechaFiltro !== "" && !$esFechaValida($fechaFiltro))) {
+        $conexion->close();
+        http_response_code(400);
+        exit("Uno de los filtros de fecha no es válido.");
+    }
+    $filtrosFecha[$campoFecha] = $fechaFiltro;
+}
+
+if (($filtrosFecha["registro_desde"] !== "" && $filtrosFecha["registro_hasta"] !== ""
+        && $filtrosFecha["registro_desde"] > $filtrosFecha["registro_hasta"])
+    || ($filtrosFecha["conexion_desde"] !== "" && $filtrosFecha["conexion_hasta"] !== ""
+        && $filtrosFecha["conexion_desde"] > $filtrosFecha["conexion_hasta"])) {
+    $conexion->close();
+    http_response_code(400);
+    exit("La fecha inicial no puede ser posterior a la fecha final.");
+}
+
 $patronNombre = "%" . $filtrosTexto["nombre"] . "%";
 $patronCorreo = "%" . $filtrosTexto["correo"] . "%";
 $patronTelefono = "%" . $filtrosTexto["telefono"] . "%";
@@ -251,7 +278,13 @@ $tipoValor = $tipoFiltro === "administrador" ? 1 : 0;
 $estadoValor = $estadoFiltro === "activo" ? 1 : 0;
 $stmt = $conexion->prepare(
     "SELECT idUsuario, usuNombre, usuApellido, usuCorreo, usuTelefono,
-            usuAdministrador, usuActivo
+            usuAdministrador, usuActivo, usuFechaRegistro, usuUltimaConexion,
+            CASE
+                WHEN COALESCE(usuUltimaConexion, usuFechaRegistro)
+                    <= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 YEAR)
+                THEN 1
+                ELSE 0
+            END AS usuMasDeUnAnioInactivo
      FROM usuario
      WHERE (? = '' OR CONCAT_WS(' ', usuNombre, usuApellido) LIKE ?
             OR usuNombre LIKE ? OR usuApellido LIKE ?)
@@ -259,6 +292,10 @@ $stmt = $conexion->prepare(
        AND (? = '' OR usuTelefono LIKE ?)
        AND (? = '' OR usuAdministrador = ?)
        AND (? = '' OR usuActivo = ?)
+       AND (? = '' OR usuFechaRegistro >= ?)
+       AND (? = '' OR usuFechaRegistro < DATE_ADD(?, INTERVAL 1 DAY))
+       AND (? = '' OR usuUltimaConexion >= ?)
+       AND (? = '' OR usuUltimaConexion < DATE_ADD(?, INTERVAL 1 DAY))
      ORDER BY usuNombre, usuApellido, idUsuario"
 );
 if (!$stmt) {
@@ -271,8 +308,13 @@ if (!$stmt) {
 $nombreFiltro = $filtrosTexto["nombre"];
 $correoFiltro = $filtrosTexto["correo"];
 $telefonoFiltro = $filtrosTexto["telefono"];
+$registroDesde = $filtrosFecha["registro_desde"];
+$registroHasta = $filtrosFecha["registro_hasta"];
+$conexionDesde = $filtrosFecha["conexion_desde"];
+$conexionHasta = $filtrosFecha["conexion_hasta"];
+$tiposParametros = str_repeat("s", 9) . "isi" . str_repeat("s", 8);
 if (!$stmt->bind_param(
-    "sssssssssisi",
+    $tiposParametros,
     $nombreFiltro,
     $patronNombre,
     $patronNombre,
@@ -284,7 +326,15 @@ if (!$stmt->bind_param(
     $tipoFiltro,
     $tipoValor,
     $estadoFiltro,
-    $estadoValor
+    $estadoValor,
+    $registroDesde,
+    $registroDesde,
+    $registroHasta,
+    $registroHasta,
+    $conexionDesde,
+    $conexionDesde,
+    $conexionHasta,
+    $conexionHasta
 )) {
     error_log("No se pudieron vincular los filtros de usuarios: " . $stmt->error);
     $stmt->close();
@@ -305,12 +355,18 @@ $usuarios = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 $conexion->close();
 $hayFiltros = $nombreFiltro !== "" || $correoFiltro !== "" || $telefonoFiltro !== ""
-    || $tipoFiltro !== "" || $estadoFiltro !== "";
+    || $tipoFiltro !== "" || $estadoFiltro !== ""
+    || $registroDesde !== "" || $registroHasta !== ""
+    || $conexionDesde !== "" || $conexionHasta !== "";
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador", ENT_QUOTES, "UTF-8");
 $tokenCSRF = htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8");
 $nombreFiltroHtml = htmlspecialchars($nombreFiltro, ENT_QUOTES, "UTF-8");
 $correoFiltroHtml = htmlspecialchars($correoFiltro, ENT_QUOTES, "UTF-8");
 $telefonoFiltroHtml = htmlspecialchars($telefonoFiltro, ENT_QUOTES, "UTF-8");
+$registroDesdeHtml = htmlspecialchars($registroDesde, ENT_QUOTES, "UTF-8");
+$registroHastaHtml = htmlspecialchars($registroHasta, ENT_QUOTES, "UTF-8");
+$conexionDesdeHtml = htmlspecialchars($conexionDesde, ENT_QUOTES, "UTF-8");
+$conexionHastaHtml = htmlspecialchars($conexionHasta, ENT_QUOTES, "UTF-8");
 $mensaje = $_SESSION["mensaje_admin_usuarios"] ?? "";
 unset($_SESSION["mensaje_admin_usuarios"]);
 ?>
@@ -391,6 +447,28 @@ unset($_SESSION["mensaje_admin_usuarios"]);
                     <option value="desactivado" <?= $estadoFiltro === "desactivado" ? "selected" : "" ?>>Desactivado</option>
                 </select>
             </label>
+            <fieldset class="rango-filtros">
+                <legend>Fecha de creación de la cuenta</legend>
+                <label for="filtro-registro-desde">
+                    Desde
+                    <input id="filtro-registro-desde" name="registro_desde" type="date" value="<?= $registroDesdeHtml ?>">
+                </label>
+                <label for="filtro-registro-hasta">
+                    Hasta
+                    <input id="filtro-registro-hasta" name="registro_hasta" type="date" value="<?= $registroHastaHtml ?>">
+                </label>
+            </fieldset>
+            <fieldset class="rango-filtros">
+                <legend>Última conexión</legend>
+                <label for="filtro-conexion-desde">
+                    Desde
+                    <input id="filtro-conexion-desde" name="conexion_desde" type="date" value="<?= $conexionDesdeHtml ?>">
+                </label>
+                <label for="filtro-conexion-hasta">
+                    Hasta
+                    <input id="filtro-conexion-hasta" name="conexion_hasta" type="date" value="<?= $conexionHastaHtml ?>">
+                </label>
+            </fieldset>
             <div class="acciones-filtros">
                 <button class="boton-filtro" type="submit">Buscar usuarios</button>
                 <a class="limpiar-filtros" href="admin_usuarios.php">Limpiar filtros</a>
@@ -406,6 +484,9 @@ unset($_SESSION["mensaje_admin_usuarios"]);
                         <th scope="col">Teléfono</th>
                         <th scope="col">Tipo</th>
                         <th scope="col">Estado</th>
+                        <th scope="col">Fecha de registro</th>
+                        <th scope="col">Última conexión</th>
+                        <th scope="col">Recomendación</th>
                         <th scope="col">Acción</th>
                     </tr>
                 </thead>
@@ -424,6 +505,18 @@ unset($_SESSION["mensaje_admin_usuarios"]);
                         $esAdministrador = (int) $usuario["usuAdministrador"] === 1;
                         $estaActivo = (int) $usuario["usuActivo"] === 1;
                         $esUsuarioActual = $idUsuario === (int) $_SESSION["usuario_id"];
+                        $fechaRegistro = htmlspecialchars(
+                            $usuario["usuFechaRegistro"] ?? "",
+                            ENT_QUOTES,
+                            "UTF-8"
+                        );
+                        $ultimaConexion = htmlspecialchars(
+                            $usuario["usuUltimaConexion"] ?? "",
+                            ENT_QUOTES,
+                            "UTF-8"
+                        );
+                        $recomendarDesactivacion = $estaActivo
+                            && (int) $usuario["usuMasDeUnAnioInactivo"] === 1;
                         ?>
                         <tr>
                             <td><?= $nombreCompleto ?><?= $esUsuarioActual ? " (tú)" : "" ?></td>
@@ -431,6 +524,15 @@ unset($_SESSION["mensaje_admin_usuarios"]);
                             <td><?= $telefono ?></td>
                             <td><?= $esAdministrador ? "Administrador" : "Usuario" ?></td>
                             <td><?= $estaActivo ? "Activo" : "Desactivado" ?></td>
+                            <td><?= $fechaRegistro !== "" ? $fechaRegistro : "Sin dato" ?></td>
+                            <td><?= $ultimaConexion !== "" ? $ultimaConexion : "Sin conexión registrada" ?></td>
+                            <td>
+                                <?php if ($recomendarDesactivacion): ?>
+                                    <span class="recomendacion-inactividad">Cuenta a desactivar</span>
+                                <?php else: ?>
+                                    <span>—</span>
+                                <?php endif; ?>
+                            </td>
                             <td>
                                 <?php if ($esUsuarioActual && $estaActivo): ?>
                                     <span>Cuenta actual</span>
@@ -465,7 +567,7 @@ unset($_SESSION["mensaje_admin_usuarios"]);
                         </tr>
                     <?php endforeach; ?>
                     <?php if ($usuarios === []): ?>
-                        <tr><td colspan="6"><?= $hayFiltros ? "No se encontraron usuarios con esos filtros." : "Todavía no hay usuarios registrados." ?></td></tr>
+                        <tr><td colspan="9"><?= $hayFiltros ? "No se encontraron usuarios con esos filtros." : "Todavía no hay usuarios registrados." ?></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
