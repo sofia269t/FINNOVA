@@ -18,8 +18,7 @@ $sql = "SELECT c.idCategoria, c.catNombre, c.catPrioritaria,
            AND c.catModulo = 'gastos'
         LEFT JOIN subgastos s ON s.subGasto = g.idGasto
         WHERE g.gasUsuario = ?
-        ORDER BY g.gasPrioritario DESC, g.gasMostrarEnPrioritarios DESC,
-                 c.catPrioritaria DESC, g.gasFecha DESC, g.idGasto DESC, s.idSubgasto";
+        ORDER BY g.gasFecha DESC, g.idGasto DESC, s.idSubgasto";
 $stmt = $conexion->prepare($sql);
 if (!$stmt) {
     error_log("No fue posible preparar la consulta de gastos: " . $conexion->error);
@@ -135,7 +134,7 @@ $tokenCSRF = htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8");
             </nav>
             <div class="total">
                 <label for="total-restante">Total restante:</label>
-                <input type="text" id="total-restante" value="$0.00" readonly>
+                <input type="text" id="total-restante" value="<?= htmlspecialchars($totalRestanteMenuTexto, ENT_QUOTES, "UTF-8") ?>" readonly>
             </div>
         </aside>
 

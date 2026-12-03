@@ -8,13 +8,13 @@ if (!isset($_SESSION["usuario_id"]) || !filter_var($_SESSION["usuario_id"], FILT
 }
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../crear_meta.html");
+    header("Location: ../crear_meta.php");
     exit;
 }
 
 function volverAlFormularioMeta(string $mensaje): void
 {
-    header("Location: ../crear_meta.html?error=" . rawurlencode($mensaje));
+    header("Location: ../crear_meta.php?error=" . rawurlencode($mensaje));
     exit;
 }
 

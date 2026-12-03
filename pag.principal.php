@@ -51,7 +51,7 @@ $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Usuario");
                 <li><a href="reportes/finanzas.php">Reportes</a></li>
                 <li>
                     <label for="total-restante"> Total restante:</label>
-                    <input type="text" id="total-restante" name="total-restante" value="$0.00" readonly>
+                    <input type="text" id="total-restante" name="total-restante" value="<?= htmlspecialchars($totalRestanteMenuTexto, ENT_QUOTES, "UTF-8") ?>" readonly>
                 </li>
             </ul>
         </div>

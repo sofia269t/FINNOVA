@@ -118,7 +118,7 @@ $porcentaje = number_format((float) $meta["porcentaje_progreso"], 2, ".", "");
                 <li class="total">
                     <label for="total-restante">Total restante:</label>
                     <input type="text" id="total-restante"
-                           name="total-restante" value="$0.00" readonly>
+                           name="total-restante" value="<?= htmlspecialchars($totalRestanteMenuTexto, ENT_QUOTES, "UTF-8") ?>" readonly>
                 </li>
             </ul>
         </div>
@@ -139,7 +139,7 @@ $porcentaje = number_format((float) $meta["porcentaje_progreso"], 2, ".", "");
             <p>Dinero restante: $<?= number_format((float) $meta["dinero_restante"], 2, ",", ".") ?></p>
             <label for="progreso-meta">Progreso: <?= $porcentaje ?>%</label>
             <progress id="progreso-meta" value="<?= $porcentaje ?>" max="100"><?= $porcentaje ?>%</progress>
-            <p><a href="../formulario_meta.html?idMeta=<?= (int) $meta["idMeta"] ?>">Registrar un aporte</a></p>
+            <p><a href="../formulario_meta.php?idMeta=<?= (int) $meta["idMeta"] ?>">Registrar un aporte</a></p>
             <p><a href="editar_meta.php?idMeta=<?= (int) $meta["idMeta"] ?>">Editar meta</a></p>
             <p><a href="../metas.php">Volver a mis metas</a></p>
 
