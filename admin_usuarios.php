@@ -219,23 +219,98 @@ if ($_SERVER["REQUEST_METHOD"] !== "GET") {
 }
 
 require_once __DIR__ . "/php/conexion.php";
-$resultado = $conexion->query(
+$filtrosTexto = [];
+foreach (["nombre", "correo", "telefono"] as $campoFiltro) {
+    $valorFiltro = $_GET[$campoFiltro] ?? "";
+    if (!is_string($valorFiltro) || preg_match('/^.{0,100}$/us', $valorFiltro) !== 1) {
+        $conexion->close();
+        http_response_code(400);
+        exit("Uno de los filtros de búsqueda no es válido.");
+    }
+    $filtrosTexto[$campoFiltro] = trim($valorFiltro);
+}
+
+$tipoFiltro = $_GET["tipo"] ?? "";
+if (!is_string($tipoFiltro) || !in_array($tipoFiltro, ["", "usuario", "administrador"], true)) {
+    $conexion->close();
+    http_response_code(400);
+    exit("El filtro de tipo no es válido.");
+}
+
+$estadoFiltro = $_GET["estado"] ?? "";
+if (!is_string($estadoFiltro) || !in_array($estadoFiltro, ["", "activo", "desactivado"], true)) {
+    $conexion->close();
+    http_response_code(400);
+    exit("El filtro de estado no es válido.");
+}
+
+$patronNombre = "%" . $filtrosTexto["nombre"] . "%";
+$patronCorreo = "%" . $filtrosTexto["correo"] . "%";
+$patronTelefono = "%" . $filtrosTexto["telefono"] . "%";
+$tipoValor = $tipoFiltro === "administrador" ? 1 : 0;
+$estadoValor = $estadoFiltro === "activo" ? 1 : 0;
+$stmt = $conexion->prepare(
     "SELECT idUsuario, usuNombre, usuApellido, usuCorreo, usuTelefono,
             usuAdministrador, usuActivo
      FROM usuario
+     WHERE (? = '' OR CONCAT_WS(' ', usuNombre, usuApellido) LIKE ?
+            OR usuNombre LIKE ? OR usuApellido LIKE ?)
+       AND (? = '' OR usuCorreo LIKE ?)
+       AND (? = '' OR usuTelefono LIKE ?)
+       AND (? = '' OR usuAdministrador = ?)
+       AND (? = '' OR usuActivo = ?)
      ORDER BY usuNombre, usuApellido, idUsuario"
 );
-if (!$resultado) {
-    error_log("No se pudo consultar la lista de usuarios: " . $conexion->error);
+if (!$stmt) {
+    error_log("No se pudo preparar la búsqueda de usuarios: " . $conexion->error);
     $conexion->close();
     http_response_code(500);
     exit("No fue posible cargar los usuarios.");
 }
 
-$usuarios = $resultado->fetch_all(MYSQLI_ASSOC);
+$nombreFiltro = $filtrosTexto["nombre"];
+$correoFiltro = $filtrosTexto["correo"];
+$telefonoFiltro = $filtrosTexto["telefono"];
+if (!$stmt->bind_param(
+    "sssssssssisi",
+    $nombreFiltro,
+    $patronNombre,
+    $patronNombre,
+    $patronNombre,
+    $correoFiltro,
+    $patronCorreo,
+    $telefonoFiltro,
+    $patronTelefono,
+    $tipoFiltro,
+    $tipoValor,
+    $estadoFiltro,
+    $estadoValor
+)) {
+    error_log("No se pudieron vincular los filtros de usuarios: " . $stmt->error);
+    $stmt->close();
+    $conexion->close();
+    http_response_code(500);
+    exit("No fue posible cargar los usuarios.");
+}
+
+if (!$stmt->execute()) {
+    error_log("No se pudo consultar la lista de usuarios: " . $stmt->error);
+    $stmt->close();
+    $conexion->close();
+    http_response_code(500);
+    exit("No fue posible cargar los usuarios.");
+}
+
+$usuarios = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
 $conexion->close();
+$hayFiltros = $nombreFiltro !== "" || $correoFiltro !== "" || $telefonoFiltro !== ""
+    || $tipoFiltro !== "" || $estadoFiltro !== "";
 $usuarioNombre = htmlspecialchars($_SESSION["usuario_nombre"] ?? "Administrador", ENT_QUOTES, "UTF-8");
 $tokenCSRF = htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8");
+$nombreFiltroHtml = htmlspecialchars($nombreFiltro, ENT_QUOTES, "UTF-8");
+$correoFiltroHtml = htmlspecialchars($correoFiltro, ENT_QUOTES, "UTF-8");
+$telefonoFiltroHtml = htmlspecialchars($telefonoFiltro, ENT_QUOTES, "UTF-8");
 $mensaje = $_SESSION["mensaje_admin_usuarios"] ?? "";
 unset($_SESSION["mensaje_admin_usuarios"]);
 ?>
@@ -286,6 +361,41 @@ unset($_SESSION["mensaje_admin_usuarios"]);
         <?php if ($mensaje !== ""): ?>
             <p class="mensaje-admin" role="status"><?= htmlspecialchars($mensaje, ENT_QUOTES, "UTF-8") ?></p>
         <?php endif; ?>
+
+        <form class="filtros-usuarios" method="GET" action="admin_usuarios.php">
+            <label for="filtro-nombre">
+                Nombre
+                <input id="filtro-nombre" name="nombre" type="search" maxlength="100" value="<?= $nombreFiltroHtml ?>">
+            </label>
+            <label for="filtro-correo">
+                Correo
+                <input id="filtro-correo" name="correo" type="search" maxlength="100" value="<?= $correoFiltroHtml ?>">
+            </label>
+            <label for="filtro-telefono">
+                Teléfono
+                <input id="filtro-telefono" name="telefono" type="search" maxlength="100" value="<?= $telefonoFiltroHtml ?>">
+            </label>
+            <label for="filtro-tipo">
+                Tipo de cuenta
+                <select id="filtro-tipo" name="tipo">
+                    <option value="">Todos los tipos</option>
+                    <option value="usuario" <?= $tipoFiltro === "usuario" ? "selected" : "" ?>>Usuario</option>
+                    <option value="administrador" <?= $tipoFiltro === "administrador" ? "selected" : "" ?>>Administrador</option>
+                </select>
+            </label>
+            <label for="filtro-estado">
+                Estado
+                <select id="filtro-estado" name="estado">
+                    <option value="">Todos los estados</option>
+                    <option value="activo" <?= $estadoFiltro === "activo" ? "selected" : "" ?>>Activo</option>
+                    <option value="desactivado" <?= $estadoFiltro === "desactivado" ? "selected" : "" ?>>Desactivado</option>
+                </select>
+            </label>
+            <div class="acciones-filtros">
+                <button class="boton-filtro" type="submit">Buscar usuarios</button>
+                <a class="limpiar-filtros" href="admin_usuarios.php">Limpiar filtros</a>
+            </div>
+        </form>
 
         <div class="tabla-usuarios-contenedor">
             <table class="tabla-usuarios">
@@ -355,7 +465,7 @@ unset($_SESSION["mensaje_admin_usuarios"]);
                         </tr>
                     <?php endforeach; ?>
                     <?php if ($usuarios === []): ?>
-                        <tr><td colspan="6">Todavía no hay usuarios registrados.</td></tr>
+                        <tr><td colspan="6"><?= $hayFiltros ? "No se encontraron usuarios con esos filtros." : "Todavía no hay usuarios registrados." ?></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

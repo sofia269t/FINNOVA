@@ -73,13 +73,13 @@ unset($_SESSION["mensaje_meta"]);
                 <li><a href="presupuesto.php">Presupuesto</a></li>
                 <li><a href="reportes/finanzas.php">Reportes</a></li>
                 <li><label for="total-restante"> Total restante:</label>
-                    <input type="text" id="total-restante" name="total-restante" value="$0.00" readonly>
+                    <input type="text" id="total-restante" name="total-restante" value="<?= htmlspecialchars($totalRestanteMenuTexto, ENT_QUOTES, "UTF-8") ?>" readonly>
                 
                 </li>
             </ul>
         </div>
         <section class="metas">
-            <a href="crear_meta.html" class="btn-graficas">Crear nueva meta</a>
+            <a href="crear_meta.php" class="btn-graficas">Crear nueva meta</a>
             <?php if ($mensajeMeta !== ""): ?>
                 <p role="status"><?= htmlspecialchars($mensajeMeta, ENT_QUOTES, "UTF-8") ?></p>
             <?php endif; ?>
@@ -100,7 +100,7 @@ unset($_SESSION["mensaje_meta"]);
                         <p>Estado: <?= htmlspecialchars($meta["metEstado"], ENT_QUOTES, "UTF-8") ?></p>
                         <progress id="meta-<?= (int) $meta["idMeta"] ?>" value="<?= $porcentaje ?>" max="100"><?= $porcentaje ?>%</progress>
                         <p>Total ahorrado según aportes: $<?= number_format((float) $meta["total_ahorrado"], 2, ",", ".") ?> (<?= $porcentaje ?>%)</p>
-                        <a href="formulario_meta.html?idMeta=<?= (int) $meta["idMeta"] ?>">Agregar aporte</a>
+                        <a href="formulario_meta.php?idMeta=<?= (int) $meta["idMeta"] ?>">Agregar aporte</a>
                         <a class="editar-meta-link" href="php/editar_meta.php?idMeta=<?= (int) $meta["idMeta"] ?>">Editar meta</a>
                         <a href="php/detalle_meta.php?idMeta=<?= (int) $meta["idMeta"] ?>">Ver meta</a>
                     </article>

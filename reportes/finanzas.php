@@ -210,7 +210,7 @@ if ($tipo === "todos") {
         <li><a href="../presupuesto.php">Presupuesto</a></li>
         <li><a href="finanzas.php" aria-current="page">Reportes</a></li>
         <li><label for="total-restante"> Total restante:</label>
-            <input type="text" id="total-restante" name="total-restante" value="$0.00" readonly>
+            <input type="text" id="total-restante" name="total-restante" value="<?= htmlspecialchars($totalRestanteMenuTexto, ENT_QUOTES, "UTF-8") ?>" readonly>
                 
         </li>
     </ul>
@@ -514,7 +514,7 @@ if ($tipo === "todos") {
         </section>
 
         <div class="acciones">
-            <a href="exportar_finanzas.php?<?= htmlspecialchars($parametrosExportacion, ENT_QUOTES, "UTF-8") ?>">Descargar CSV: <?= htmlspecialchars($tipos[$tipo], ENT_QUOTES, "UTF-8") ?></a>
+            <a href="exportar_finanzas.php?<?= htmlspecialchars($parametrosExportacion, ENT_QUOTES, "UTF-8") ?>">Descargar Excel: <?= htmlspecialchars($tipos[$tipo], ENT_QUOTES, "UTF-8") ?></a>
         </div>
 
         <h2><?= htmlspecialchars($tipos[$tipo], ENT_QUOTES, "UTF-8") ?></h2>

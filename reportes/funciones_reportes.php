@@ -7,7 +7,6 @@ function obtenerRangoReporte(array $parametros): array
         if (!is_string($fecha)) {
             throw new InvalidArgumentException("El rango de fechas no es válido.");
         }
-
         $fecha = trim($fecha);
         if ($fecha === "") {
             $rango[$campo] = null;
@@ -231,12 +230,4 @@ function obtenerRegistrosReporte(
     });
 
     return $registros;
-}
-
-function protegerValorCsv(string $valor): string
-{
-    if (preg_match('/^[\t\r ]*[=+\-@]/', $valor) === 1) {
-        return "'" . $valor;
-    }
-    return $valor;
 }
