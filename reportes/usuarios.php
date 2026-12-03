@@ -122,7 +122,7 @@ if (isset($_GET["pdf"])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reportes y métricas de usuarios | FINNOVA</title>
     <link rel="stylesheet" href="../Estilos/pag.principal.css?v=2">
-    <link rel="stylesheet" href="../Estilos/admin.css?v=3">
+    <link rel="stylesheet" href="../Estilos/usuario.css?v=2">
 </head>
 <body>
     <header>
@@ -146,6 +146,17 @@ if (isset($_GET["pdf"])) {
     </header>
 
     <main class="admin-usuarios reporte-usuarios">
+        <nav class="menu" aria-label="Menú de administrador">
+            <ul>
+                <li><a href="../menu_administrador.php">Panel principal</a></li>
+                <li><a href="../admin_usuarios.php">Usuarios</a></li>
+                <li><a href="usuarios.php" class="activo" aria-current="page">Reportes y métricas</a></li>
+                <li><a href="../admin_catalogos.php">Categorías</a></li>
+                <li><a href="../perfil.php">Mi perfil</a></li>
+                <li><a href="../php/logout.php">Cerrar sesión</a></li>
+            </ul>
+        </nav>
+
         <h2>Estado de las cuentas</h2>
         <p>Resumen actualizado de usuarios activos y desactivados en FINNOVA.</p>
 

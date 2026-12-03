@@ -1,0 +1,291 @@
+
+/* CONFIGURACIÓN GENERAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f6fc;
+    color: #26364d;
+}
+
+/* ENCABEZADO */
+header {
+    display: flex;
+    align-items: center;
+    min-height: 85px;
+    padding: 10px 30px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    width: 65px;
+}
+
+.logo-nombre {
+    width: 150px;
+}
+
+header h1 {
+    color: #173b70;
+    font-size: 28px;
+    margin-left: 25px;
+}
+
+.user-icon {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.user-icon img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.sub-menu {
+    display: none;
+}
+
+/* MENÚ LATERAL */
+.menu {
+    position: fixed;
+    top: 85px;
+    left: 0;
+    width: 245px;
+    height: calc(100vh - 85px);
+    background: #173b70;
+    padding: 25px 15px;
+    overflow-y: auto;
+    z-index: 5;
+}
+
+.menu ul {
+    list-style: none;
+}
+
+.menu li {
+    margin-bottom: 10px;
+}
+
+.menu li a {
+    display: block;
+    padding: 13px 15px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.3s;
+}
+
+.menu li a:hover,
+.menu li a.activo {
+    background: #287bc1;
+}
+
+/* CONTENIDO PRINCIPAL */
+main.admin-usuarios {
+    margin-left: 245px;
+    padding: 35px;
+    min-height: calc(100vh - 85px);
+}
+
+.admin-usuarios h2 {
+    color: #173b70;
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.admin-usuarios > p {
+    color: #52647b;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+/* MENSAJE DE CONFIRMACIÓN */
+.mensaje-admin {
+    padding: 15px 20px;
+    margin-bottom: 25px;
+    background: #e4f3e9;
+    color: #23633b;
+    border-left: 5px solid #38a169;
+    border-radius: 6px;
+}
+
+/* TABLA DE USUARIOS */
+.tabla-usuarios-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tabla-usuarios {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.tabla-usuarios thead {
+    background: #173b70;
+    color: white;
+}
+
+.tabla-usuarios th {
+    padding: 17px 14px;
+    text-align: left;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.tabla-usuarios td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #26364d;
+    font-size: 14px;
+}
+
+.tabla-usuarios tbody tr:hover {
+    background: #f2f6fc;
+}
+
+.tabla-usuarios tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-usuarios td[colspan="6"] {
+    text-align: center;
+    padding: 25px;
+}
+
+/* FORMULARIOS DE ACCIONES */
+.tabla-usuarios form {
+    display: inline-block;
+    margin: 3px;
+}
+
+/* BOTONES */
+.boton-estado {
+    padding: 9px 13px;
+    background: #1769aa;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.3s;
+}
+
+.boton-estado:hover {
+    background: #104b80;
+}
+
+.boton-estado.desactivar {
+    background: #c0392b;
+}
+
+.boton-estado.desactivar:hover {
+    background: #922b21;
+}
+
+.boton-estado.promover {
+    background: #287bc1;
+}
+
+.boton-estado.promover:hover {
+    background: #173b70;
+}
+
+.boton-estado.degradar {
+    background: #7f8c8d;
+}
+
+.boton-estado.degradar:hover {
+    background: #566573;
+}
+
+/* CUENTA ACTUAL */
+.tabla-usuarios td span {
+    color: #52647b;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+/* VOLVER AL PANEL */
+.volver-admin {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 12px 22px;
+    background: #1769aa;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.3s;
+}
+
+.volver-admin:hover {
+    background: #104b80;
+}
+
+/* TABLET */
+@media (max-width: 1000px) {
+    .menu {
+        width: 200px;
+    }
+
+    main.admin-usuarios {
+        margin-left: 200px;
+        padding: 25px;
+    }
+}
+
+/* CELULARES */
+@media (max-width: 650px) {
+    header {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 15px;
+    }
+
+    header h1 {
+        font-size: 21px;
+        margin-left: 0;
+    }
+
+    .menu {
+        position: relative;
+        top: 0;
+        width: 100%;
+        height: auto;
+    }
+
+    main.admin-usuarios {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .admin-usuarios h2 {
+        font-size: 23px;
+    }
+
+    .admin-usuarios > p {
+        font-size: 14px;
+    }
+
+    .volver-admin {
+        display: block;
+        text-align: center;
+    }
+}
+
+
+

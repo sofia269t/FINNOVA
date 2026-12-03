@@ -246,7 +246,7 @@ unset($_SESSION["mensaje_admin_usuarios"]);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrar usuarios | FINNOVA</title>
     <link rel="stylesheet" href="Estilos/pag.principal.css?v=2">
-    <link rel="stylesheet" href="Estilos/admin.css">
+    <link rel="stylesheet" href="Estilos/admin_usuario.css?v=2">
 </head>
 <body>
     <header>
@@ -270,6 +270,16 @@ unset($_SESSION["mensaje_admin_usuarios"]);
     </header>
 
     <main class="admin-usuarios">
+        <nav class="menu" aria-label="Menú de administrador">
+    <ul>
+        <li><a href="menu_administrador.php">Panel principal</a></li>
+        <li><a href="admin_usuarios.php" class="activo">Usuarios</a></li>
+        <li><a href="reportes/usuarios.php">Reportes y métricas</a></li>
+        <li><a href="admin_catalogos.php">Categorías</a></li>
+        <li><a href="perfil.php">Mi perfil</a></li>
+        <li><a href="php/logout.php">Cerrar sesión</a></li>
+    </ul>
+</nav>
         <h2>Cuentas registradas</h2>
         <p>Al desactivar una cuenta se conserva toda su información. Su titular podrá reactivarla desde su aviso de cuenta desactivada.</p>
 

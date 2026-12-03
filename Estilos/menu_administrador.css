@@ -1,0 +1,230 @@
+
+/* PANEL DE ADMINISTRADOR FINNOVA */
+
+* {
+    box-sizing: border-box;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* CONTENIDO PRINCIPAL */
+main {
+    margin-left: 245px;
+    padding: 35px;
+    min-height: calc(100vh - 145px);
+}
+
+/* MENÚ LATERAL */
+.menu {
+    position: fixed;
+    top: 85px;
+    left: 0;
+    width: 245px;
+    height: calc(100vh - 85px);
+    background: #19a38c;
+    padding: 25px 15px;
+    overflow-y: auto;
+}
+
+.menu ul {
+    list-style: none;
+    padding: 0;
+}
+
+.menu li {
+    margin-bottom: 10px;
+}
+
+.menu li a {
+    display: block;
+    padding: 13px 15px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.3s;
+}
+
+.menu li a:hover {
+    background: #097563;
+}
+
+.menu li a.activo {
+    background: #097563;
+    font-weight: 700;
+}
+
+/* BIENVENIDA */
+.bienvenida.admin-panel {
+    width: 100%;
+    margin-left: 0;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.admin-panel > img {
+    display: block;
+    width: 220px;
+    max-width: 80%;
+    height: auto;
+    margin: 0 auto 20px;
+    object-fit: contain;
+}
+
+.admin-panel h2 {
+    color: #263445;
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.admin-panel > p {
+    color: #52647b;
+    font-size: 16px;
+    margin-bottom: 35px;
+    line-height: 1.5;
+}
+
+/* TARJETAS DE ADMINISTRACIÓN */
+.admin-opciones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    text-align: left;
+}
+
+.opcion-admin {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 25px;
+    background: #f2f6fc;
+    border: 1px solid #dce5f0;
+    border-top: 5px solid #19a38c;
+    border-radius: 10px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.opcion-admin:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+}
+
+.opcion-admin h3 {
+    color: #263445;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+.opcion-admin p {
+    color: #52647b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+    flex-grow: 1;
+}
+
+/* ENLACES DE LAS TARJETAS */
+.enlace-admin {
+    display: inline-block;
+    padding: 12px 18px;
+    background: #19a38c;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    text-align: center;
+    transition: background 0.3s;
+}
+
+.enlace-admin:hover {
+    background: #097563;
+}
+
+/* PIE DE PÁGINA */
+footer {
+    margin-left: 245px;
+    padding: 18px;
+    background: white;
+    color: #52647b;
+    text-align: center;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+}
+
+footer p {
+    font-size: 13px;
+}
+
+/* TABLET */
+@media (max-width: 1100px) {
+    main {
+        margin-left: 200px;
+    }
+
+    .menu {
+        width: 200px;
+    }
+
+    .admin-opciones {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    footer {
+        margin-left: 200px;
+    }
+}
+
+/* CELULARES */
+@media (max-width: 650px) {
+    header {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 15px;
+    }
+
+    header h1 {
+        font-size: 21px;
+        margin-left: 0;
+    }
+
+    .menu {
+        position: relative;
+        top: 0;
+        width: 100%;
+        height: auto;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .bienvenida.admin-panel {
+        padding: 20px 15px;
+    }
+
+    .admin-panel h2 {
+        font-size: 23px;
+    }
+
+    .admin-opciones {
+        grid-template-columns: 1fr;
+    }
+
+    .opcion-admin {
+        padding: 22px;
+    }
+
+    .enlace-admin {
+        width: 100%;
+    }
+
+    footer {
+        margin-left: 0;
+    }
+}

@@ -203,6 +203,20 @@ if (!$resultado) {
 }
 $opciones = $resultado->fetch_all(MYSQLI_ASSOC);
 $conexion->close();
+$resumenCatalogo = [
+    "ingreso" => 0,
+    "gasto" => 0,
+    "activo" => 0,
+];
+foreach ($opciones as $opcion) {
+    $tipoResumen = (string) $opcion["catTipo"];
+    if (isset($resumenCatalogo[$tipoResumen])) {
+        $resumenCatalogo[$tipoResumen]++;
+    }
+    if ((int) $opcion["catActivo"] === 1) {
+        $resumenCatalogo["activo"]++;
+    }
+}
 $usuarioNombre = htmlspecialchars(
     $_SESSION["usuario_nombre"] ?? "Administrador",
     ENT_QUOTES,
@@ -219,7 +233,7 @@ unset($_SESSION["mensaje_admin_catalogos"]);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogos de ingresos y gastos | FINNOVA</title>
     <link rel="stylesheet" href="Estilos/pag.principal.css?v=2">
-    <link rel="stylesheet" href="Estilos/admin.css?v=4">
+    <link rel="stylesheet" href="Estilos/admin_catalogo.css?v=2">
 </head>
 <body>
     <header>
@@ -243,89 +257,151 @@ unset($_SESSION["mensaje_admin_catalogos"]);
     </header>
 
     <main class="admin-usuarios catalogos-admin">
-        <h2>Nombres predeterminados</h2>
-        <p>Administra las opciones que aparecen al registrar un ingreso o un gasto. Los movimientos ya guardados no cambian al editar un nombre.</p>
+        <nav class="menu" aria-label="Menú de administrador">
+            <ul>
+                <li><a href="menu_administrador.php">Panel principal</a></li>
+                <li><a href="admin_usuarios.php">Usuarios</a></li>
+                <li><a href="reportes/usuarios.php">Reportes y métricas</a></li>
+                <li><a href="admin_catalogos.php" class="activo">Catálogos</a></li>
+                <li><a href="perfil.php">Mi perfil</a></li>
+                <li><a href="php/logout.php">Cerrar sesión</a></li>
+            </ul>
+        </nav>
 
-        <?php if ($mensaje !== ""): ?>
-            <p class="mensaje-admin" role="status"><?= htmlspecialchars($mensaje, ENT_QUOTES, "UTF-8") ?></p>
-        <?php endif; ?>
+        <div class="contenido-catalogos">
+            <div class="encabezado-catalogos">
+                <div>
+                    <p class="sobretitulo-catalogos">Administración / Movimientos</p>
+                    <h2>Catálogos de movimientos</h2>
+                    <p>Administra las opciones sugeridas al registrar ingresos y gastos. Los movimientos guardados no cambian al editar un nombre.</p>
+                </div>
+                <a class="enlace-admin volver-admin" href="menu_administrador.php">Volver al panel</a>
+            </div>
 
-        <section class="formulario-catalogo">
-            <h3>Agregar nombre</h3>
-            <form method="POST" action="admin_catalogos.php">
-                <input type="hidden" name="csrf_token" value="<?= $tokenCSRF ?>">
-                <input type="hidden" name="accion" value="agregar">
-                <label for="tipo-nuevo">Tipo de movimiento</label>
-                <select id="tipo-nuevo" name="tipo" required>
-                    <option value="ingreso">Ingreso</option>
-                    <option value="gasto">Gasto</option>
-                </select>
-                <label for="nombre-nuevo">Nombre predeterminado</label>
-                <input id="nombre-nuevo" name="nombre" type="text" maxlength="100" required>
-                <button class="boton-estado promover" type="submit">Agregar</button>
-            </form>
-        </section>
+            <section class="resumen-catalogos" aria-label="Resumen de catálogos">
+                <article class="tarjeta-resumen">
+                    <span>Total de nombres</span>
+                    <strong><?= count($opciones) ?></strong>
+                    <small>Opciones registradas</small>
+                </article>
+                <article class="tarjeta-resumen">
+                    <span>Ingresos</span>
+                    <strong><?= $resumenCatalogo["ingreso"] ?></strong>
+                    <small>Nombres para ingresos</small>
+                </article>
+                <article class="tarjeta-resumen">
+                    <span>Gastos</span>
+                    <strong><?= $resumenCatalogo["gasto"] ?></strong>
+                    <small>Nombres para gastos</small>
+                </article>
+                <article class="tarjeta-resumen">
+                    <span>Activos</span>
+                    <strong><?= $resumenCatalogo["activo"] ?></strong>
+                    <small>Disponibles para usuarios</small>
+                </article>
+            </section>
 
-        <div class="tabla-usuarios-contenedor">
-            <table class="tabla-usuarios tabla-catalogos">
-                <thead>
-                    <tr>
-                        <th scope="col">Tipo</th>
-                        <th scope="col">Nombre</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Editar / activar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($opciones as $opcion): ?>
-                        <?php
-                        $idCatalogo = (int) $opcion["idCatalogo"];
-                        $tipo = (string) $opcion["catTipo"];
-                        $nombre = htmlspecialchars($opcion["catNombre"], ENT_QUOTES, "UTF-8");
-                        $activo = (int) $opcion["catActivo"] === 1;
-                        ?>
-                        <tr>
-                            <td>
-                                <form id="catalogo-<?= $idCatalogo ?>" class="formulario-editar-catalogo"
-                                      method="POST" action="admin_catalogos.php">
-                                    <input type="hidden" name="csrf_token" value="<?= $tokenCSRF ?>">
-                                    <input type="hidden" name="accion" value="editar">
-                                    <input type="hidden" name="idCatalogo" value="<?= $idCatalogo ?>">
-                                    <select name="tipo" aria-label="Tipo para <?= $nombre ?>">
-                                        <option value="ingreso" <?= $tipo === "ingreso" ? "selected" : "" ?>>Ingreso</option>
-                                        <option value="gasto" <?= $tipo === "gasto" ? "selected" : "" ?>>Gasto</option>
-                                    </select>
-                                </form>
-                            </td>
-                            <td>
-                                <input form="catalogo-<?= $idCatalogo ?>" name="nombre" type="text"
-                                    maxlength="100" value="<?= $nombre ?>"
-                                    aria-label="Nombre predeterminado" required>
-                            </td>
-                            <td><?= $activo ? "Activo" : "Desactivado" ?></td>
-                            <td class="acciones-catalogo">
-                                <button class="boton-estado" type="submit" form="catalogo-<?= $idCatalogo ?>">Guardar</button>
-                                <form class="formulario-estado-catalogo" method="POST" action="admin_catalogos.php">
-                                    <input type="hidden" name="csrf_token" value="<?= $tokenCSRF ?>">
-                                    <input type="hidden" name="accion" value="estado">
-                                    <input type="hidden" name="idCatalogo" value="<?= $idCatalogo ?>">
-                                    <input type="hidden" name="tipo" value="<?= htmlspecialchars($tipo, ENT_QUOTES, "UTF-8") ?>">
-                                    <input type="hidden" name="activo" value="<?= $activo ? "0" : "1" ?>">
-                                    <button class="boton-estado <?= $activo ? "desactivar" : "promover" ?>" type="submit">
-                                        <?= $activo ? "Desactivar" : "Activar" ?>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    <?php if ($opciones === []): ?>
-                        <tr><td colspan="4">No hay nombres en el catálogo.</td></tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+            <?php if ($mensaje !== ""): ?>
+                <p class="mensaje-admin" role="status"><?= htmlspecialchars($mensaje, ENT_QUOTES, "UTF-8") ?></p>
+            <?php endif; ?>
+
+            <section class="formulario-catalogo">
+                <div class="titulo-seccion-catalogo">
+                    <div>
+                        <h3>Agregar nombre</h3>
+                        <p>Añade una opción predeterminada al catálogo.</p>
+                    </div>
+                </div>
+                <form method="POST" action="admin_catalogos.php">
+                    <input type="hidden" name="csrf_token" value="<?= $tokenCSRF ?>">
+                    <input type="hidden" name="accion" value="agregar">
+                    <div class="campo-catalogo">
+                        <label for="tipo-nuevo">Tipo de movimiento</label>
+                        <select id="tipo-nuevo" name="tipo" required>
+                            <option value="ingreso">Ingreso</option>
+                            <option value="gasto">Gasto</option>
+                        </select>
+                    </div>
+                    <div class="campo-catalogo campo-nombre-nuevo">
+                        <label for="nombre-nuevo">Nombre predeterminado</label>
+                        <input id="nombre-nuevo" name="nombre" type="text" maxlength="100" required>
+                    </div>
+                    <button class="boton-estado promover" type="submit">Agregar nombre</button>
+                </form>
+            </section>
+
+            <section class="seccion-lista-catalogos" aria-labelledby="titulo-lista-catalogos">
+                <div class="titulo-seccion-catalogo">
+                    <div>
+                        <h3 id="titulo-lista-catalogos">Nombres predeterminados</h3>
+                        <p>Edita cada fila y guarda los cambios o activa y desactiva opciones.</p>
+                    </div>
+                    <span class="contador-catalogos"><?= count($opciones) ?> opciones</span>
+                </div>
+                <div class="tabla-usuarios-contenedor">
+                    <table class="tabla-usuarios tabla-catalogos">
+                        <thead>
+                            <tr>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Nombre</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($opciones as $opcion): ?>
+                                <?php
+                                $idCatalogo = (int) $opcion["idCatalogo"];
+                                $tipo = (string) $opcion["catTipo"];
+                                $nombre = htmlspecialchars($opcion["catNombre"], ENT_QUOTES, "UTF-8");
+                                $activo = (int) $opcion["catActivo"] === 1;
+                                ?>
+                                <tr>
+                                    <td>
+                                        <form id="catalogo-<?= $idCatalogo ?>" class="formulario-editar-catalogo"
+                                              method="POST" action="admin_catalogos.php">
+                                            <input type="hidden" name="csrf_token" value="<?= $tokenCSRF ?>">
+                                            <input type="hidden" name="accion" value="editar">
+                                            <input type="hidden" name="idCatalogo" value="<?= $idCatalogo ?>">
+                                            <select name="tipo" aria-label="Tipo para <?= $nombre ?>">
+                                                <option value="ingreso" <?= $tipo === "ingreso" ? "selected" : "" ?>>Ingreso</option>
+                                                <option value="gasto" <?= $tipo === "gasto" ? "selected" : "" ?>>Gasto</option>
+                                            </select>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <input form="catalogo-<?= $idCatalogo ?>" name="nombre" type="text"
+                                            maxlength="100" value="<?= $nombre ?>"
+                                            aria-label="Nombre predeterminado" required>
+                                    </td>
+                                    <td>
+                                        <span class="estado-catalogo <?= $activo ? "estado-activo" : "estado-inactivo" ?>">
+                                            <?= $activo ? "Activo" : "Desactivado" ?>
+                                        </span>
+                                    </td>
+                                    <td class="acciones-catalogo">
+                                        <button class="boton-estado guardar-catalogo" type="submit" form="catalogo-<?= $idCatalogo ?>">Guardar</button>
+                                        <form class="formulario-estado-catalogo" method="POST" action="admin_catalogos.php">
+                                            <input type="hidden" name="csrf_token" value="<?= $tokenCSRF ?>">
+                                            <input type="hidden" name="accion" value="estado">
+                                            <input type="hidden" name="idCatalogo" value="<?= $idCatalogo ?>">
+                                            <input type="hidden" name="tipo" value="<?= htmlspecialchars($tipo, ENT_QUOTES, "UTF-8") ?>">
+                                            <input type="hidden" name="activo" value="<?= $activo ? "0" : "1" ?>">
+                                            <button class="boton-estado <?= $activo ? "desactivar" : "promover" ?>" type="submit">
+                                                <?= $activo ? "Desactivar" : "Activar" ?>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <?php if ($opciones === []): ?>
+                                <tr><td colspan="4">No hay nombres en el catálogo.</td></tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
-
-        <a class="enlace-admin volver-admin" href="menu_administrador.php">Volver al panel</a>
     </main>
 </body>
 </html>
