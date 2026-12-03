@@ -24,7 +24,7 @@ function mostrar_error_catalogos(int $codigo, string $mensaje): void
 <head>
     <meta charset=\"UTF-8\">
     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
-    <title>Error al administrar catálogos</title>
+    <title>Error al administrar categorias</title>
 </head>
 <body>
     <main>
@@ -217,7 +217,7 @@ unset($_SESSION["mensaje_admin_catalogos"]);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogos de ingresos y gastos | FINNOVA</title>
+    <title>Categorias de ingresos y gastos | FINNOVA</title>
     <link rel="stylesheet" href="Estilos/pag.principal.css?v=2">
     <link rel="stylesheet" href="Estilos/admin.css?v=4">
 </head>
@@ -229,7 +229,7 @@ unset($_SESSION["mensaje_admin_catalogos"]);
         <a href="menu_administrador.php">
             <img class="logo-nombre" src="Estilos/img/Logo.png" alt="FINNOVA">
         </a>
-        <h1>Catálogos</h1>
+        <h1>Categorias</h1>
         <div class="user-icon">
             <p>Administrador: <?= $usuarioNombre ?></p>
             <a href="perfil.php"><img src="Estilos/img/user-icon.png" alt="Perfil"></a>
