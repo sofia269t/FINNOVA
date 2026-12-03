@@ -31,6 +31,7 @@ $stmt->execute();
 $resultado = $stmt->get_result();
 $usuario = $resultado->fetch_assoc();
 $contraseñaAlmacenada = $usuario["usuContraseña"] ?? null;
+$origenContraseña = "usuario";
 
 if (!$usuario) {
     $stmt->close();
@@ -53,6 +54,7 @@ if (!$usuario) {
     $resultado = $stmt->get_result();
     $usuario = $resultado->fetch_assoc();
     $contraseñaAlmacenada = $usuario["contraseña_login"] ?? null;
+    $origenContraseña = "administrador";
 
     if (!$usuario) {
         $stmt->close();
@@ -63,32 +65,50 @@ if (!$usuario) {
     }
 }
 
-/*
-   CÓDIGO ORIGINAL CON ENCRIPTACIÓN (COMENTADO)
+$stmt->close();
 
-   $passwordValida = password_verify($contraseña, $usuario["usuContraseña"]);
-
-   if (!$passwordValida && hash_equals($usuario["usuContraseña"] ?? "", $contraseña)) {
-       $passwordValida = true;
-       $nuevoHash = password_hash($contraseña, PASSWORD_DEFAULT);
-       $update = $conexion->prepare("UPDATE usuario SET usuContraseña = ? WHERE usuId = ?");
-       if ($update) {
-           $update->bind_param("si", $nuevoHash, $usuario["usuId"]);
-           $update->execute();
-           $update->close();
-       }
-   }
-*/
-
-// Validación SIN encriptación (comparación directa de texto plano)
-$passwordValida = ($contraseña === $contraseñaAlmacenada);
+$passwordValida = is_string($contraseñaAlmacenada)
+    && password_verify($contraseña, $contraseñaAlmacenada);
+$actualizarHash = false;
+if (!$passwordValida && is_string($contraseñaAlmacenada)
+    && hash_equals($contraseñaAlmacenada, $contraseña)) {
+    $passwordValida = true;
+    $actualizarHash = true;
+}
 
 if (!$passwordValida) {
-    $stmt->close();
     $conexion->close();
     $_SESSION["mensaje"] = "Contraseña incorrecta.";
     header("Location: ../login.php");
     exit;
+}
+
+if ($actualizarHash) {
+    $hashContrasena = password_hash($contraseña, PASSWORD_DEFAULT);
+    if ($origenContraseña === "administrador") {
+        $sqlActualizarHash = "UPDATE administrador SET adminContraseña = ? WHERE usuAdministrador = ?";
+    } else {
+        $sqlActualizarHash = "UPDATE usuario SET usuContraseña = ? WHERE idUsuario = ?";
+    }
+
+    $actualizar = $conexion->prepare($sqlActualizarHash);
+    if (!$actualizar) {
+        error_log("No se pudo preparar la actualización segura de la contraseña: " . $conexion->error);
+        $conexion->close();
+        http_response_code(500);
+        exit("No fue posible asegurar la contraseña de la cuenta.");
+    }
+
+    $usuarioId = (int) $usuario["idUsuario"];
+    $actualizar->bind_param("si", $hashContrasena, $usuarioId);
+    if (!$actualizar->execute()) {
+        error_log("No se pudo actualizar la contraseña segura: " . $actualizar->error);
+        $actualizar->close();
+        $conexion->close();
+        http_response_code(500);
+        exit("No fue posible asegurar la contraseña de la cuenta.");
+    }
+    $actualizar->close();
 }
 
 session_regenerate_id(true);
@@ -102,7 +122,6 @@ $_SESSION["usuario_es_administrador"] = (int) $usuario["usuAdministrador"] === 1
 // Permite enviar al usuario con cuenta inactiva al aviso de reactivación.
 $_SESSION["usuario_activo"] = (int) $usuario["usuActivo"] === 1;
 
-$stmt->close();
 $conexion->close();
 
 if (!$_SESSION["usuario_activo"]) {

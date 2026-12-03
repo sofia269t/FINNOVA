@@ -44,19 +44,16 @@ if ($resultado->num_rows > 0) {
 
 $stmtExiste->close();
 
-/* =========================================================
-   CÓDIGO ORIGINAL CON CIFRADO (COMENTADO)
-   =========================================================*/
-   $hash = password_hash($contraseña, PASSWORD_DEFAULT);
-   $sql = "INSERT INTO usuario (usuNombre, usuApellido, usuTelefono, usuCorreo, usuContraseña) VALUES (?, ?, ?, ?, ?)";
-   $stmt = $conexion->prepare($sql);
-   $stmt->bind_param("sssss", $nombres, $apellidos, $telefono, $correo, $hash);
-
-
-// Registro SIN cifrado (guarda la contraseña tal cual la escribe el usuario)
+$hashContrasena = password_hash($contraseña, PASSWORD_DEFAULT);
 $sql = "INSERT INTO usuario (usuNombre, usuApellido, usuTelefono, usuCorreo, usuContraseña) VALUES (?, ?, ?, ?, ?)";
 $stmt = $conexion->prepare($sql);
-$stmt->bind_param("sssss", $nombres, $apellidos, $telefono, $correo, $contraseña);
+if (!$stmt) {
+    error_log("No se pudo preparar el registro del usuario: " . $conexion->error);
+    $conexion->close();
+    http_response_code(500);
+    exit("No fue posible registrar la cuenta.");
+}
+$stmt->bind_param("sssss", $nombres, $apellidos, $telefono, $correo, $hashContrasena);
 
 if ($stmt->execute()) {
     echo "<script>alert('¡Usuario registrado exitosamente!'); window.location.href = '../login.php';</script>";

@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS usuario(
     usuApellido VARCHAR(100) NOT NULL,
     usuTelefono VARCHAR(100) NOT NULL,
     usuCorreo VARCHAR(100) NOT NULL,
-    usuContraseña VARCHAR(100) NOT NULL,
+    usuContraseña VARCHAR(255) NOT NULL,
     usuAdministrador INT NOT NULL DEFAULT 0,
     usuActivo TINYINT(1) NOT NULL DEFAULT 1,
     usuFechaRegistro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS administrador(
     idAdministrador INT NOT NULL AUTO_INCREMENT,
     adminNombre VARCHAR(100) NOT NULL,
     adminCorreo VARCHAR(100) NOT NULL,
-    adminContraseña VARCHAR(100) NOT NULL,
+    adminContraseña VARCHAR(255) NOT NULL,
     usuAdministrador INT NOT NULL,
     PRIMARY KEY (idAdministrador),
     FOREIGN KEY (usuAdministrador) REFERENCES usuario(idUsuario)
